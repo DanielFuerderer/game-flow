@@ -32,6 +32,7 @@ jobs:
         run: |
           test -f index.html
           test -f app.js
+          node --check app.js
           test -f manifest.webmanifest
           if [ ! -f cards/rot_01.png ]; then
             echo "::warning::Phase 10 card images are missing. Upload phase10_spielkarten_1-12.zip to repository root."
