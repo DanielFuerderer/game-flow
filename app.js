@@ -19,7 +19,7 @@ return '<div class="phase-card-groups">'+CARD_GROUPS[index].map((group,gi)=>'<di
 const KEY='game-flow-v3',OLD='game-flow-v2',COLORS=['#f18a5b','#5b8de9','#a176e9','#2eaa91','#e5ad39','#d56c9c','#4f9cb7','#8d9d4c'];
 const $=id=>document.getElementById(id);
 const blank=(game='qwirkle',players=[])=>({game,players,rounds:[{}],selected:null,startedAt:Date.now(),elapsedMs:0,running:true,finished:false});
-const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;':'&quot;',"'":'&#39;'}[c]));
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 let state=read(KEY)||read(OLD)||blank(),archive=read(KEY+'-archive')||[];
 let activeTurn=null,turnStarted=0;let soundEnabled=true;
