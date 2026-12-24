@@ -1,5 +1,20 @@
 'use strict';
 const PHASES=[["Zwei Drillinge","3 3 3 + 7 7 7"],["Drilling + Viererfolge","5 5 5 + 2 3 4 5"],["Vierling + Viererfolge","8 8 8 8 + 4 5 6 7"],["Siebenerfolge","1 2 3 4 5 6 7"],["Achterfolge","2 3 4 5 6 7 8 9"],["Neunerfolge","1 2 3 4 5 6 7 8 9"],["Zwei Vierlinge","4 4 4 4 + 9 9 9 9"],["Sieben Karten einer Farbe","🔴 1 3 4 6 8 9 11"],["Fünfling + Zwilling","6 6 6 6 6 + 2 2"],["Fünfling + Drilling","9 9 9 9 9 + 3 3 3"]];
+const CARD_GROUPS=[
+[[3,3,3],[7,7,7]],
+[[5,5,5],[2,3,4,5]],
+[[8,8,8,8],[4,5,6,7]],
+[[1,2,3,4,5,6,7]],
+[[2,3,4,5,6,7,8,9]],
+[[1,2,3,4,5,6,7,8,9]],
+[[4,4,4,4],[9,9,9,9]],
+[[1,3,4,6,8,9,11]],
+[[6,6,6,6,6],[2,2]],
+[[9,9,9,9,9],[3,3,3]]
+];
+function phaseCards(index){
+return '<div class="phase-card-groups">'+CARD_GROUPS[index].map((group,gi)=>'<div class="phase-card-group">'+group.map((value,ci)=>'<span class="phase-card '+(index===7?'same-color':('color-'+((gi+ci)%4)))+'" aria-label="Karte '+value+'">'+value+'</span>').join('')+'</div>').join('<span class="phase-plus" aria-hidden="true">+</span>')+'</div>';
+}
 const KEY='game-flow-v3',OLD='game-flow-v2',COLORS=['#f18a5b','#5b8de9','#a176e9','#2eaa91','#e5ad39','#d56c9c','#4f9cb7','#8d9d4c'];
 const $=id=>document.getElementById(id);
 const blank=(game='qwirkle',players=[])=>({game,players,rounds:[{}],selected:null,startedAt:Date.now(),elapsedMs:0,running:true,finished:false});
@@ -36,7 +51,7 @@ document.querySelectorAll('.player').forEach(b=>b.onclick=()=>{if(state.finished
 const p=state.players.find(p=>p.id===state.selected);
 $('selectedTitle').textContent=p?'✏️ Punkte für '+p.name:'👆 Spieler antippen';
 $('phaseBox').classList.toggle('hidden',state.game!=='phase10'||!p);
-if(p){const ph=phaseAt(p.id,state.rounds.length-1);$('phaseLabel').textContent=completed(p.id)>=10?'Alle Phasen bereits geschafft':'Phase '+ph+' geschafft';$('phaseExample').textContent=PHASES[ph-1][0]+' · Beispiel: '+PHASES[ph-1][1];$('phaseDone').disabled=completed(p.id)>=10;$('phaseDone').checked=r._phases?.[p.id]??true;}
+if(p){const ph=phaseAt(p.id,state.rounds.length-1);$('phaseLabel').textContent=completed(p.id)>=10?'Alle Phasen bereits geschafft':'Phase '+ph+' geschafft';$('phaseExample').innerHTML='<strong>'+PHASES[ph-1][0]+'</strong>'+phaseCards(ph-1);$('phaseDone').disabled=completed(p.id)>=10;$('phaseDone').checked=r._phases?.[p.id]??true;}
 const nums=Array.from({length:21},(_,i)=>state.game==='qwirkle'?i:i*5);
 $('quick').innerHTML=nums.map(n=>'<button data-points="'+n+'" '+(!p||state.finished?'disabled':'')+'>'+n+'</button>').join('');
 document.querySelectorAll('[data-points]').forEach(b=>b.onclick=()=>record(Number(b.dataset.points)));
