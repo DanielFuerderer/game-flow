@@ -13,7 +13,8 @@ const CARD_GROUPS=[
 [[9,9,9,9,9],[3,3,3]]
 ];
 function phaseCards(index){
-return '<div class="phase-card-groups">'+CARD_GROUPS[index].map((group,gi)=>'<div class="phase-card-group">'+group.map((value,ci)=>'<span class="phase-card '+(index===7?'same-color':('color-'+((gi+ci)%4)))+'" aria-label="Karte '+value+'">'+value+'</span>').join('')+'</div>').join('<span class="phase-plus" aria-hidden="true">+</span>')+'</div>';
+const colors=['rot','gruen','blau','gelb'];
+return '<div class="phase-card-groups">'+CARD_GROUPS[index].map((group,gi)=>'<div class="phase-card-group">'+group.map((value,ci)=>{const color=index===7?'rot':colors[(gi+ci)%4];const filename=color+'_'+String(value).padStart(2,'0')+'.png';return '<img class="phase-card-image" src="./cards/'+filename+'" width="56" height="84" loading="lazy" alt="'+color+'e Spielkarte '+value+'">' }).join('')+'</div>').join('<span class="phase-plus" aria-hidden="true">+</span>')+'</div>';
 }
 const KEY='game-flow-v3',OLD='game-flow-v2',COLORS=['#f18a5b','#5b8de9','#a176e9','#2eaa91','#e5ad39','#d56c9c','#4f9cb7','#8d9d4c'];
 const $=id=>document.getElementById(id);
