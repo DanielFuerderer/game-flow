@@ -46,7 +46,7 @@ $('game').value=state.game;$('game').disabled=state.finished;$('newGame').innerH
 $('gameTitle').textContent=({phase10:'Phase 10',qwirkle:'Qwirkle',frei:'Freies Spiel',skyjo:'Skyjo',wizard:'Wizard',backgammon:'Backgammon'})[state.game]||'Spiel';$('activeGameLogo').src=state.game==='backgammon'?'./backgammonspiel-kirschbaumholz.jpg':'./'+state.game+'.png';
 $('subtitle').textContent=state.finished?'Abgeschlossene Partie':state.running?'Viel Spaß beim Spielen!':'Spiel pausiert';
 $('timer').textContent=time(duration());$('pause').innerHTML=state.running?'<span aria-hidden="true">⏸</span>':'<span aria-hidden="true">▶</span>'; $('pause').setAttribute('aria-label',state.running?'Zeit pausieren':'Zeit fortsetzen');$('pause').title=state.running?'Zeit pausieren':'Zeit fortsetzen';$('pause').disabled=state.finished;
-$('rankingRule').textContent=state.game!=='phase10'?(state.game==='backgammon'?'↓ Wenigste Strafpunkte':'↑ Meiste Punkte'):'↑ Phase · ↓ Strafpunkte';
+$('rankingRule').textContent=state.game==='backgammon'?'↓ Wenigste Strafpunkte':'↑ Meiste Punkte';$('rankingRule').classList.toggle('hidden',state.game==='phase10');
 $('roundTitle').textContent='🎯 Runde '+state.rounds.length;
 const r=round(),count=state.players.filter(p=>r[p.id]!==undefined).length;
 $('progress').textContent=count+' / '+state.players.length+' erfasst';
