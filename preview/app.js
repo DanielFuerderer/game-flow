@@ -41,7 +41,8 @@ const turnTime=id=>(turnTotals()[id]||0)+(activeTurn===id&&turnStarted&&state.ru
 const duration=()=>state.elapsedMs+(state.running&&!state.finished?Math.max(0,Date.now()-state.startedAt):0);
 const time=ms=>{let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].filter((_,i)=>i>0||s>=3600).map(x=>String(x).padStart(2,'0')).join(':')};
 function ranks(){return [...state.players].sort((a,b)=>state.game!=='phase10'?score(b.id)-score(a.id):(completed(b.id)-completed(a.id)||score(a.id)-score(b.id)))}
-function render(){
+let previousPlayerIds=new Set(state.players.map(p=>p.id));function render(){
+document.body.classList.toggle('has-players',state.players.length>0);
 $('game').value=state.game;$('game').disabled=state.finished;
 $('gameTitle').textContent=state.game==='phase10'?'Phase 10':state.game==='frei'?'Freies Spiel':'Qwirkle';
 $('subtitle').textContent=state.finished?'Abgeschlossene Partie':state.running?'Viel Spaß beim Spielen!':'Spiel pausiert';
@@ -72,6 +73,7 @@ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset
 $('finishedBanner').classList.toggle('hidden',!state.finished);
 if(state.finished){const top=list[0],winners=list.filter(p=>state.game!=='phase10'?score(p.id)===score(top.id):completed(p.id)===completed(top.id)&&score(p.id)===score(top.id));$('finishedBanner').textContent='🎉 '+winners.map(p=>p.name).join(' & ')+' '+(winners.length>1?'gewinnen!':'gewinnt!')+' · Spielzeit '+time(duration())}
 $('archive').innerHTML=archive.length?archive.map((a,i)=>'<div class="archive-item"><b>'+(a.game==='phase10'?'Phase 10':a.game==='frei'?'Frei':'Qwirkle')+'</b> · '+new Date(a.endedAt).toLocaleDateString('de-DE')+'<div class="muted">'+safe(a.winner)+' · '+time(a.duration)+' · '+a.rounds+' Runden</div></div>').join(''):'<div class="empty">Hier erscheinen beendete Partien.</div>';
+const newcomers=state.players.filter(p=>!previousPlayerIds.has(p.id));if(newcomers.length){const scoreRows=Array.from(document.querySelectorAll('#scores .score'));for(const p of newcomers){const row=scoreRows.find(el=>el.querySelector('.name b')?.textContent===p.name);row?.classList.add('new-player')}}previousPlayerIds=new Set(state.players.map(p=>p.id));
 persist();
 }
 function record(n){if(state.finished||!state.selected||!Number.isInteger(n)||n<0)return;const id=state.selected;round()[id]=n;if(state.game==='phase10'){round()._phases??={};round()._phases[id]=completed(id)<10&&$('phaseDone').checked}stopTurn();const idx=state.players.findIndex(p=>p.id===id);state.selected=state.players.find((p,i)=>i>idx&&round()[p.id]===undefined)?.id||state.players.find(p=>round()[p.id]===undefined)?.id||null;if(state.selected)startTurn(state.selected);$('custom').value='';render()}
