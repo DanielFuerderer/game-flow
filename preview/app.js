@@ -44,7 +44,7 @@ function ranks(){return [...state.players].sort((a,b)=>state.game!=='phase10'?sc
 let previousPlayerIds=new Set(state.players.map(p=>p.id));function render(){
 document.body.classList.toggle('has-players',state.players.length>0);
 $('game').value=state.game;$('game').disabled=state.finished;
-$('gameTitle').textContent=({phase10:'Phase 10',qwirkle:'Qwirkle',frei:'Freies Spiel',skyjo:'Skyjo',wizard:'Wizard'})[state.game]||'Spiel';$('activeGameLogo').src='./logos/'+state.game+'.png';
+$('gameTitle').textContent=({phase10:'Phase 10',qwirkle:'Qwirkle',frei:'Freies Spiel',skyjo:'Skyjo',wizard:'Wizard'})[state.game]||'Spiel';$('activeGameLogo').src='./'+state.game+'.png';
 $('subtitle').textContent=state.finished?'Abgeschlossene Partie':state.running?'Viel Spaß beim Spielen!':'Spiel pausiert';
 $('timer').textContent=time(duration());$('pause').textContent=state.running?'⏸':'▶';$('pause').setAttribute('aria-label',state.running?'Zeit pausieren':'Zeit fortsetzen');$('pause').title=state.running?'Zeit pausieren':'Zeit fortsetzen';$('pause').disabled=state.finished;
 $('rankingRule').textContent=state.game!=='phase10'?'↑ Meiste Punkte':'↑ Phase · ↓ Strafpunkte';
