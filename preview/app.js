@@ -24,7 +24,35 @@ let activeTurn=null,turnStarted=0;let soundEnabled=true;
 if(!Array.isArray(state.rounds)||!Array.isArray(state.players))state=blank();
 if(state.startedAt===undefined){state.startedAt=Date.now();state.elapsedMs=0;state.running=true;state.finished=false}
 state.players=state.players.map((p,i)=>({...p,id:p.id||String(i),color:p.color||COLORS[i%COLORS.length]}));
-window.gameFlowHasNoActiveGame=()=>state.finished||(!state.players.length&&!state.rounds.some(r=>Object.keys(r).some(k=>!k.startsWith('_'))));window.gameFlowStartSelected=game=>{localStorage.setItem('game-flow-last-type',game);stopTurn();state=blank(game,state.players.map(p=>({...p})));state.running=true;state.startedAt=Date.now();render()};window.gameFlowPickerPlayers=()=>state.players.map(p=>({id:p.id,name:p.name}));window.gameFlowPickerRemove=id=>{state.players=state.players.filter(p=>p.id!==id);render()};window.gameFlowPickerClear=()=>{state.players=[];render()};window.gameFlowPickerAdd=name=>{name=name.trim();if(!name||state.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return false;state.players.push({id:globalThis.crypto?.randomUUID?.()||String(Date.now()),name,color:COLORS[state.players.length%COLORS.length]});render();return true};const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+'-archive',JSON.stringify(archive))};
+window.gameFlowHasNoActiveGame=()=>state.finished||(!state.players.length&&!state.rounds.some(r=>Object.keys(r).some(k=>!k.startsWith('_'))));window.gameFlowStartSelected=game=>{localStorage.setItem('game-flow-last-type',game);stopTurn();state=blank(game,state.players.map(p=>({...p})));state.running=true;state.startedAt=Date.now();render()};window.gameFlowPickerPlayers=()=>state.players.map(p=>({id:p.id,name:p.name}));window.gameFlowPickerRemove=id=>{state.players=state.players.filter(p=>p.id!==id);render()};window.gameFlowPickerClear=()=>{state.players=[];render()};window.gameFlowPickerAdd=name=>{name=name.trim();if(!name||state.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return false;state.players.push({id:globalThis.crypto?.randomUUID?.()||String(Date.now()),name,color:COLORS[state.players.length%COLORS.length]});render();return true};const SYNC_API='https://game-flow-sync.daniel-fuerderer.workers.dev/api/sessions';
+let sessionId=new URL(location.href).searchParams.get('session'),sessionVersion=null,syncReady=false,syncBusy=false,syncPending=false,syncTimer=null,remoteApplying=false;
+const syncStatus=()=>{const el=$('sessionStatus');if(el)el.textContent=sessionId?(syncReady?'● Gemeinsam · Live':'○ Verbinde …'):'○ Lokal'};
+async function sessionRequest(method,body){
+ const res=await fetch(SYNC_API+(sessionId?'/'+encodeURIComponent(sessionId):''),{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ const data=await res.json();if(!res.ok){const error=new Error(data.error||'sync_error');error.data=data;throw error}return data;
+}
+function applyRemote(data){
+ if(!data||!data.state||!Array.isArray(data.state.players)||!Array.isArray(data.state.rounds))return;
+ remoteApplying=true;stopTurn();state=data.state;archive=Array.isArray(data.archive)?data.archive:[];sessionVersion=data.version;syncReady=true;render();remoteApplying=false;syncStatus();
+}
+async function refreshSession(){
+ if(!sessionId||syncBusy||syncPending)return;
+ try{const data=await sessionRequest('GET');if(data.version!==sessionVersion){if(data.state)applyRemote(data);else{sessionVersion=data.version;syncReady=true;syncStatus()}}}catch(e){syncReady=false;syncStatus()}
+}
+async function flushSession(){
+ if(!sessionId||!syncReady||syncBusy||!syncPending)return;
+ syncBusy=true;syncPending=false;
+ const outgoing={version:sessionVersion,state:JSON.parse(JSON.stringify(state)),archive:JSON.parse(JSON.stringify(archive))};
+ try{const data=await sessionRequest('PUT',outgoing);sessionVersion=data.version;syncReady=true}
+ catch(e){if(e.data?.error==='version_conflict'){syncPending=false;if(e.data.current?.state)applyRemote(e.data.current);else sessionVersion=e.data.current?.version??sessionVersion;alert('Die Session wurde gleichzeitig auf einem anderen Gerät geändert. Der neuere Spielstand wurde geladen. Bitte deine Eingabe erneut vornehmen.')}else{syncPending=true;syncReady=false}}
+ finally{syncBusy=false;syncStatus();if(syncPending&&syncReady)scheduleSessionSync()}
+}
+function scheduleSessionSync(){if(!sessionId||!syncReady||remoteApplying)return;syncPending=true;clearTimeout(syncTimer);syncTimer=setTimeout(flushSession,180)}
+const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+'-archive',JSON.stringify(archive));scheduleSessionSync()};
+async function joinSession(id){sessionId=id;syncReady=false;syncStatus();try{const data=await sessionRequest('GET');if(data.state)applyRemote(data);else{sessionVersion=data.version;syncReady=true;syncStatus();render()}history.replaceState(null,'',location.pathname+'?session='+encodeURIComponent(id));return true}catch(e){sessionId=null;syncStatus();alert('Session konnte nicht geladen werden. Prüfe, ob die Cloudflare-Synchronisierung bereitsteht.');return false}}
+async function createSession(){try{const res=await fetch(SYNC_API,{method:'POST',headers:{'content-type':'application/json'}});if(!res.ok)throw Error('create_failed');const data=await res.json();sessionId=data.id;sessionVersion=0;syncReady=true;syncStatus();history.replaceState(null,'',location.pathname+'?session='+encodeURIComponent(sessionId));syncPending=true;await flushSession();return sessionId}catch(e){sessionId=null;syncReady=false;syncStatus();alert('Cloud-Synchronisierung ist noch nicht verfügbar. Der lokale Spielstand bleibt erhalten.');return null}}
+setInterval(refreshSession,1500);
+
 const round=()=>state.rounds[state.rounds.length-1];
 const score=id=>state.rounds.reduce((n,r)=>n+(Number(r[id])||0),0);
 const completed=id=>Math.max(0,Math.min(10,state.rounds.filter(r=>r._phases?.[id]===true).length+(state.phaseAdjustments?.[id]||0)));
@@ -128,8 +156,8 @@ $('finish').onclick=()=>{if(!confirm('Partie beenden und im Archiv speichern?'))
 function newGame(game=state.game){if(!confirm('Neue Partie starten? Der aktuelle Spielstand wird ersetzt. Beende die Partie vorher, um sie zu archivieren.'))return;stopTurn();state=blank(game);render()}
 $('newGame').onclick=()=>{if(!state.finished){if(!confirm('Spiel beenden? Die aktuelle Partie wird ohne Siegerwertung verlassen.'))return;stopTurn();state.elapsedMs=duration();state.running=false;state.finished=true}render();window.gameFlowShowPicker?.()};
 $('game').onchange=e=>{const value=e.target.value;if(state.rounds.some(r=>state.players.some(p=>r[p.id]!==undefined))){if(!confirm('Spiel wechseln? Die bisherigen Runden werden zurückgesetzt.'))return render()}stopTurn();localStorage.setItem('game-flow-last-type',value);state=blank(value);render()};
-const shareUrl=()=>location.origin+location.pathname;
-$('shareSession').onclick=()=>{const url=shareUrl();const img=document.createElement('img');img.alt='QR-Code zum Öffnen von Game-Flow';img.width=220;img.height=220;img.src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&data='+encodeURIComponent(url);$('sessionQR').replaceChildren(img);$('shareDialog').showModal()};
+const shareUrl=()=>location.origin+location.pathname+(sessionId?'?session='+encodeURIComponent(sessionId):'');
+$('shareSession').onclick=async()=>{if(!sessionId&&!(await createSession()))return;const url=shareUrl();const img=document.createElement('img');img.alt='QR-Code zum Öffnen von Game-Flow';img.width=220;img.height=220;img.src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&data='+encodeURIComponent(url);$('sessionQR').replaceChildren(img);$('shareDialog').showModal()};
 $('closeShare').onclick=()=>$('shareDialog').close();
 $('copySessionLink').onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl());$('copySessionLink').textContent='Kopiert ✓';setTimeout(()=>$('copySessionLink').textContent='Link kopieren',1800)}catch(e){prompt('Link kopieren:',shareUrl())}};
 $('nativeShareSession').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Game-Flow',url:shareUrl()})}catch(e){}}else $('copySessionLink').click()};
@@ -138,5 +166,5 @@ $('closeArchive').onclick=()=>$('archiveDialog').close();
 function celebrate(name){const overlay=$('celebration');$('winnerName').textContent=name;overlay.classList.remove('hidden');const canvas=$('fireworks'),ctx=canvas.getContext('2d');canvas.width=innerWidth;canvas.height=innerHeight;const particles=Array.from({length:220},(_,i)=>{const angle=Math.random()*Math.PI*2,speed=1+Math.random()*5;return{x:canvas.width*(.2+.6*Math.random()),y:canvas.height*(.2+.4*Math.random()),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:80+Math.random()*50,color:'hsl('+Math.floor(Math.random()*360)+' 100% 65%)'}});let frame=0;function draw(){if(overlay.classList.contains('hidden'))return;ctx.clearRect(0,0,canvas.width,canvas.height);for(const p of particles){ctx.fillStyle=p.color;ctx.globalAlpha=Math.max(0,p.life/130);ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life--}ctx.globalAlpha=1;if(++frame<150)requestAnimationFrame(draw)}requestAnimationFrame(draw);if(soundEnabled){try{const ac=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach((hz,i)=>{const osc=ac.createOscillator(),gain=ac.createGain();osc.type='triangle';osc.frequency.value=hz;gain.gain.setValueAtTime(.0001,ac.currentTime+i*.16);gain.gain.exponentialRampToValueAtTime(.11,ac.currentTime+i*.16+.02);gain.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.16+.3);osc.connect(gain).connect(ac.destination);osc.start(ac.currentTime+i*.16);osc.stop(ac.currentTime+i*.16+.31)});setTimeout(()=>ac.close(),1800)}catch(e){}}}
 $('closeCelebration').onclick=()=>$('celebration').classList.add('hidden');
 $('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;$('soundToggle').textContent=soundEnabled?'🔊 Ton an':'🔇 Ton aus'};
-render();const updateClock=()=>{if(state.running&&!state.finished)$('timer').textContent=time(duration());document.querySelectorAll('[data-turntime]').forEach(el=>el.textContent=time(turnTime(el.dataset.turntime)))};setInterval(updateClock,250);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateClock()});
+render();syncStatus();if(sessionId)joinSession(sessionId);const updateClock=()=>{if(state.running&&!state.finished)$('timer').textContent=time(duration());document.querySelectorAll('[data-turntime]').forEach(el=>el.textContent=time(turnTime(el.dataset.turntime)))};setInterval(updateClock,250);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateClock()});
 // Preview deliberately avoids registering the production service worker.
