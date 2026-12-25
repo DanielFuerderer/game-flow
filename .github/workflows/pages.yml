@@ -33,10 +33,20 @@ jobs:
           test -f index.html
           test -f app.js
           node --check app.js
+          node --check preview/app.js
+          test -f preview/index.html
           test -f manifest.webmanifest
           if [ ! -f cards/rot_01.png ]; then
             echo "::warning::Phase 10 card images are missing. Upload phase10_spielkarten_1-12.zip to repository root."
           fi
+      - name: Stamp preview version from commit count
+        shell: bash
+        run: |
+          git fetch --unshallow 2>/dev/null || true
+          PATCH=$(git rev-list --count HEAD)
+          SHORT=$(git rev-parse --short=7 HEAD)
+          printf '{"version":"0.1.%s","commit":"%s"}\n' "$PATCH" "$SHORT" > preview/version.json
+          sed -i -E "s#app\\.js\\?v=preview-[0-9]+#app.js?v=${SHORT}#g" preview/index.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
