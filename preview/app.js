@@ -44,7 +44,7 @@ function ranks(){return [...state.players].sort((a,b)=>state.game!=='phase10'?sc
 let previousPlayerIds=new Set(state.players.map(p=>p.id));function render(){
 document.body.classList.toggle('has-players',state.players.length>0);
 $('game').value=state.game;$('game').disabled=state.finished;
-$('gameTitle').textContent=state.game==='phase10'?'Phase 10':state.game==='frei'?'Freies Spiel':'Qwirkle';
+$('gameTitle').textContent=({phase10:'Phase 10',qwirkle:'Qwirkle',frei:'Freies Spiel',skyjo:'Skyjo',wizard:'Wizard'})[state.game]||'Spiel';$('activeGameLogo').src='./logos/'+state.game+'.png';
 $('subtitle').textContent=state.finished?'Abgeschlossene Partie':state.running?'Viel Spaß beim Spielen!':'Spiel pausiert';
 $('timer').textContent=time(duration());$('pause').textContent=state.running?'⏸ Pause':'▶ Weiter';$('pause').disabled=state.finished;
 $('rankingRule').textContent=state.game!=='phase10'?'↑ Meiste Punkte':'↑ Phase · ↓ Strafpunkte';
@@ -72,7 +72,7 @@ $('history').innerHTML=state.rounds.map((r,i)=>'<details '+(i===state.rounds.len
 document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
 $('finishedBanner').classList.toggle('hidden',!state.finished);
 if(state.finished){const top=list[0],winners=list.filter(p=>state.game!=='phase10'?score(p.id)===score(top.id):completed(p.id)===completed(top.id)&&score(p.id)===score(top.id));$('finishedBanner').textContent='🎉 '+winners.map(p=>p.name).join(' & ')+' '+(winners.length>1?'gewinnen!':'gewinnt!')+' · Spielzeit '+time(duration())}
-$('archive').innerHTML=archive.length?archive.map((a,i)=>'<div class="archive-item"><b>'+(a.game==='phase10'?'Phase 10':a.game==='frei'?'Frei':'Qwirkle')+'</b> · '+new Date(a.endedAt).toLocaleDateString('de-DE')+'<div class="muted">'+safe(a.winner)+' · '+time(a.duration)+' · '+a.rounds+' Runden</div></div>').join(''):'<div class="empty">Hier erscheinen beendete Partien.</div>';
+$('archive').innerHTML=archive.length?archive.map((a,i)=>'<div class="archive-item"><b>'+(({phase10:'Phase 10',qwirkle:'Qwirkle',frei:'Freies Spiel',skyjo:'Skyjo',wizard:'Wizard'})[a.game]||'Spiel')+'</b> · '+new Date(a.endedAt).toLocaleDateString('de-DE')+'<div class="muted">'+safe(a.winner)+' · '+time(a.duration)+' · '+a.rounds+' Runden</div></div>').join(''):'<div class="empty">Hier erscheinen beendete Partien.</div>';
 const newcomers=state.players.filter(p=>!previousPlayerIds.has(p.id));if(newcomers.length){const scoreRows=Array.from(document.querySelectorAll('#scores .score'));for(const p of newcomers){const row=scoreRows.find(el=>el.querySelector('.name b')?.textContent===p.name);row?.classList.add('new-player')}}previousPlayerIds=new Set(state.players.map(p=>p.id));
 persist();
 }
