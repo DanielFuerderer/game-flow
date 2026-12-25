@@ -57,7 +57,7 @@ document.querySelectorAll('.player').forEach(b=>b.onclick=()=>{if(state.finished
 const p=state.players.find(p=>p.id===state.selected);
 $('selectedTitle').textContent=p?'✏️ Punkte für '+p.name:'👆 Spieler antippen';
 $('phaseBox').classList.toggle('hidden',state.game!=='phase10'||!p);
-if(p){const ph=phaseAt(p.id,state.rounds.length-1);$('phaseLabel').textContent=completed(p.id)>=10?'Alle Phasen bereits geschafft':'Phase '+ph+' geschafft';$('phaseExample').innerHTML='<strong>'+PHASES[ph-1][0]+'</strong>'+phaseCards(ph-1);$('phaseDone').disabled=completed(p.id)>=10;$('phaseDone').checked=r._phases?.[p.id]??true;}
+if(p){const ph=phaseAt(p.id,state.rounds.length-1);$('phaseLabel').textContent=completed(p.id)>=10?'Alle Phasen bereits geschafft':'Phase '+ph+' geschafft';$('phaseDone').disabled=completed(p.id)>=10;$('phaseDone').checked=r._phases?.[p.id]??true;}
 const nums=Array.from({length:21},(_,i)=>state.game!=='phase10'?i:i*5);
 $('quick').innerHTML=nums.map(n=>'<button data-points="'+n+'" '+(!p||state.finished?'disabled':'')+'>'+n+'</button>').join('');
 document.querySelectorAll('[data-points]').forEach(b=>b.onclick=()=>record(Number(b.dataset.points)));
