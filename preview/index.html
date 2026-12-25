@@ -141,6 +141,14 @@ main.shell{padding-top:16px}.hero{margin:2px 0 15px;min-height:64px;gap:12px}
 .gameSettingsMenu .player-entry #add{flex:0 0 auto!important;width:auto!important;white-space:nowrap}
 .gameSettingsMenu #playerControls{display:grid;gap:3px}
 #setupPanel{display:none!important}
+</style><style>
+/* Keep the current game centered independently of the clock width. */
+.hero{position:relative;display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.hero>div:first-child{grid-column:2;min-width:0}
+.hero>.row{grid-column:3;justify-self:end}
+.activeGameHeading{justify-content:center;gap:10px}
+.activeGameHeading h1{text-align:center}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr) auto;gap:8px}.hero>div:first-child{grid-column:1;justify-self:center;margin-left:10px}.hero>.row{grid-column:2}.activeGameHeading{gap:5px}.activeGameHeading h1{font-size:clamp(17px,4.2vw,24px)}.activeGameHeading img{width:37px;height:37px;object-fit:contain}.gameSettings summary{width:28px;height:30px;font-size:19px}}
 </style></head><body class="preview-loading"><div id="gfIntro" role="presentation" title="Antippen zum Überspringen"><div class="introText introFirst">game-flow</div><div class="introText introSecond">dein Spielleiter</div></div><script>document.addEventListener("DOMContentLoaded",function(){
 const overlay=document.getElementById('gfIntro'), word=overlay.querySelector('.introSecond');
 let finished=false, pulseTimer;const brand=document.querySelector('.top .brand');brand.textContent='dein Spielleiter';
