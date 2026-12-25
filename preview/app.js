@@ -77,10 +77,43 @@ $('history').innerHTML=state.rounds.map((r,i)=>'<details '+(i===state.rounds.len
 document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
 $('finishedBanner').classList.toggle('hidden',!state.finished);
 if(state.finished){const top=list[0],winners=list.filter(p=>state.game!=='phase10'?score(p.id)===score(top.id):completed(p.id)===completed(top.id)&&score(p.id)===score(top.id));$('finishedBanner').textContent='🎉 '+winners.map(p=>p.name).join(' & ')+' '+(winners.length>1?'gewinnen!':'gewinnt!')+' · Spielzeit '+time(duration())}
-$('archive').innerHTML=archive.length?archive.map((a,i)=>'<div class="archive-item"><b>'+(({phase10:'Phase 10',qwirkle:'Qwirkle',frei:'Freies Spiel',skyjo:'Skyjo',wizard:'Wizard',backgammon:'Backgammon'})[a.game]||'Spiel')+'</b> · '+new Date(a.endedAt).toLocaleDateString('de-DE')+'<div class="muted">'+safe(a.winner)+' · '+time(a.duration)+' · '+a.rounds+' Runden</div></div>').join(''):'<div class="empty">Hier erscheinen beendete Partien.</div>';
+renderStatistics();
 const newcomers=state.players.filter(p=>!previousPlayerIds.has(p.id));if(newcomers.length){const scoreRows=Array.from(document.querySelectorAll('#scores .score'));for(const p of newcomers){const row=scoreRows.find(el=>el.querySelector('.name b')?.textContent===p.name);row?.classList.add('new-player')}}previousPlayerIds=new Set(state.players.map(p=>p.id));
 persist();
 }
+const GAME_LABELS={phase10:'Phase 10',qwirkle:'Qwirkle',frei:'Freies Spiel',skyjo:'Skyjo',wizard:'Wizard',backgammon:'Brettle / Backgammon'};
+function renderStatistics(){
+ const games=$('statsGame'),first=$('statsPlayerA'),second=$('statsPlayerB');
+ const entries=archive.filter(a=>a&&a.snapshot&&Array.isArray(a.snapshot.players));
+ const names=[...new Set(entries.flatMap(a=>a.snapshot.players.map(p=>p.name)))].sort((a,b)=>a.localeCompare(b,'de'));
+ const gameIds=[...new Set(entries.map(a=>a.game))].sort();
+ function options(el,values,label){const old=el.value;el.innerHTML='<option value="">'+label+'</option>'+values.map(v=>'<option value="'+safe(v)+'">'+safe(el===games?(GAME_LABELS[v]||v):v)+'</option>').join('');el.value=values.includes(old)?old:''}
+ options(games,gameIds,'Alle Spiele');options(first,names,'Alle Spieler');options(second,names,'Alle Gegner');
+ const aName=first.value,bName=second.value,game=games.value;
+ const relevant=entries.filter(a=>(!game||a.game===game)&&(!aName||a.snapshot.players.some(p=>p.name===aName))&&(!bName||a.snapshot.players.some(p=>p.name===bName)));
+ const groups=new Map();
+ for(const entry of relevant){
+  const players=entry.snapshot.players.map(p=>p.name);
+  const winners=String(entry.winner||'').split(' & ').map(n=>n.trim());
+  if(aName&&bName&&aName===bName)continue;
+  const pairs=aName&&bName?[[aName,bName]]:aName?players.filter(n=>n!==aName).map(n=>[aName,n]):bName?players.filter(n=>n!==bName).map(n=>[n,bName]):players.flatMap((n,i)=>players.slice(i+1).map(m=>[n,m]));
+  for(const [left,right] of pairs){
+   const key=[left,right].sort((a,b)=>a.localeCompare(b,'de')).join('\\u0000');
+   if(!groups.has(key))groups.set(key,{names:[left,right].sort((a,b)=>a.localeCompare(b,'de')),games:new Map()});
+   const group=groups.get(key),counts=group.games.get(entry.game)||[0,0];
+   if(winners.length===1){const i=group.names.indexOf(winners[0]);if(i>=0)counts[i]++}
+   group.games.set(entry.game,counts);
+  }
+ }
+ const html=[...groups.values()].sort((a,b)=>a.names.join().localeCompare(b.names.join(),'de')).map(g=>{
+  const totals=[0,0];
+  const rows=[...g.games.entries()].sort((a,b)=>(GAME_LABELS[a[0]]||a[0]).localeCompare(GAME_LABELS[b[0]]||b[0],'de')).map(([id,c])=>{totals[0]+=c[0];totals[1]+=c[1];return '<div class="stats-line"><span>'+safe(GAME_LABELS[id]||id)+'</span><span>'+c[0]+' – '+c[1]+'</span></div>'}).join('');
+  return '<div class="stats-match"><strong>'+safe(g.names[0])+' – '+safe(g.names[1])+'</strong>'+rows+'<div class="stats-line stats-total"><span>Gesamt</span><span>'+totals[0]+' – '+totals[1]+'</span></div></div>'
+ }).join('');
+ $('statsSummary').innerHTML=html||'<div class="empty">Keine gemeinsamen Partien mit eindeutiger Siegerwertung vorhanden.</div>';
+ $('archive').innerHTML=relevant.length?relevant.map(a=>'<div class="archive-item"><b>'+safe(GAME_LABELS[a.game]||a.game)+'</b> · '+new Date(a.endedAt).toLocaleDateString('de-DE')+'<div class="muted">'+safe(a.winner)+' · '+time(a.duration)+' · '+a.rounds+' Runden</div></div>').join(''):'<div class="empty">Keine Partien für diese Auswahl.</div>';
+}
+['statsGame','statsPlayerA','statsPlayerB'].forEach(id=>$(id).addEventListener('change',renderStatistics));
 function record(n){if(state.finished||!state.selected||!Number.isInteger(n)||n<0||(state.game==='backgammon'&&n>15))return;const id=state.selected;round()[id]=n;if(state.game==='phase10'){round()._phases??={};round()._phases[id]=completed(id)<10&&$('phaseDone').checked}stopTurn();const idx=state.players.findIndex(p=>p.id===id);state.selected=state.players.find((p,i)=>i>idx&&round()[p.id]===undefined)?.id||state.players.find(p=>round()[p.id]===undefined)?.id||null;if(state.selected)startTurn(state.selected);$('custom').value='';render()}
 function setPlayerPhase(id,phase){if(state.finished||state.game!=='phase10'||!state.players.some(p=>p.id===id)||!Number.isInteger(phase)||phase<1||phase>10)return;const recorded=state.rounds.filter(r=>r._phases?.[id]===true).length;state.phaseAdjustments??={};state.phaseAdjustments[id]=phase-1-recorded;render()}
 function edit(value){const [i,id]=value.split(':');const r=state.rounds[Number(i)];const answer=prompt('Punkte korrigieren:',r[id]);if(answer===null)return;const n=Number(answer);if(!Number.isInteger(n)||n<0)return alert('Bitte eine ganze, nichtnegative Punktzahl eingeben.');r[id]=n;if(state.game==='phase10'){r._phases??={};r._phases[id]=confirm('Hat der Spieler die Phase geschafft?')}render()}
