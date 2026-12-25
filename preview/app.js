@@ -12,10 +12,8 @@ const CARD_GROUPS=[
 [[6,6,6,6,6],[2,2]],
 [[9,9,9,9,9],[3,3,3]]
 ];
-function phaseCards(index){
-const colors=['rot','gruen','blau','gelb'];
-return '<div class="phase-card-groups">'+CARD_GROUPS[index].map((group,gi)=>'<div class="phase-card-group">'+group.map((value,ci)=>{const color=index===7?'rot':colors[(gi+ci)%4];const filename=color+'_'+String(value).padStart(2,'0')+'.png';return '<img class="phase-card-image" src="./cards/'+filename+'" width="56" height="84" loading="lazy" alt="'+color+'e Spielkarte '+value+'">' }).join('')+'</div>').join('<span class="phase-plus" aria-hidden="true">+</span>')+'</div>';
-}
+function phaseCards(index){const colors=['rot','gruen','blau','gelb'];return '<div class="phase-card-groups">'+CARD_GROUPS[index].map((group,gi)=>'<div class="phase-card-group">'+group.map((value,ci)=>{const color=index===7?'rot':colors[(gi+ci)%4];return '<span class="phase-card-face '+color+'" role="img" aria-label="'+color+' Karte '+value+'"><span>'+value+'</span></span>'}).join('')+'</div>').join('<span class="phase-plus" aria-hidden="true">+</span>')+'</div>';}
+
 const KEY='game-flow-preview-v4',OLD='game-flow-preview-v2',COLORS=['#f18a5b','#5b8de9','#a176e9','#2eaa91','#e5ad39','#d56c9c','#4f9cb7','#8d9d4c'];
 const $=id=>document.getElementById(id);
 const blank=(game='qwirkle',players=[])=>({game,players,rounds:[{}],selected:null,startedAt:Date.now(),elapsedMs:0,running:false,finished:false});
@@ -67,7 +65,7 @@ $('save').disabled=!p||state.finished;$('custom').disabled=!p||state.finished;$(
 $('next').disabled=state.finished||!state.players.length||count!==state.players.length;
 $('finish').disabled=state.finished||!state.players.length;
 $('roundPanel').classList.toggle('hidden',state.finished);
-const list=ranks();$('scores').innerHTML=list.length?list.map((p,i)=>'<div class="score"><span style="font-weight:850;color:#8291a7;width:22px">'+(i+1)+'.</span><span class="avatar" style="background:'+p.color+'">'+safe(p.name[0].toUpperCase())+'</span><span class="name"><b>'+safe(p.name)+'</b><small>'+(state.game==='phase10'?(completed(p.id)>=10?'✓ Alle Phasen':'Phase '+Math.min(10,1+completed(p.id))):'Gesamtpunkte')+'</small><small>⏱ Zugzeit: <span data-turntime="'+safe(p.id)+'">'+time(turnTime(p.id))+'</span></small></span><strong>'+score(p.id)+'</strong></div>').join(''):'<div class="empty">Noch keine Punkte</div>';
+const list=ranks();$('scores').innerHTML=list.length?list.map((p,i)=>'<div class="score"><span style="font-weight:850;color:#8291a7;width:22px">'+(i+1)+'.</span><span class="avatar" style="background:'+p.color+'">'+safe(p.name[0].toUpperCase())+'</span><span class="name"><b>'+safe(p.name)+'</b><small>'+(state.game==='phase10'?(completed(p.id)>=10?'✓ Alle Phasen':'Phase '+Math.min(10,1+completed(p.id))+' · '+PHASES[Math.min(9,completed(p.id))][0]):'Gesamtpunkte')+'</small><small>⏱ Zugzeit: <span data-turntime="'+safe(p.id)+'">'+time(turnTime(p.id))+'</span></small></span>'+(state.game==='phase10'?'<div class="phase-progress" role="progressbar" aria-label="Phasenfortschritt '+safe(p.name)+'" aria-valuemin="0" aria-valuemax="10" aria-valuenow="'+completed(p.id)+'"><div class="phase-progress-fill" style="height:'+(completed(p.id)*10)+'%"></div></div><span class="phase-progress-label">'+completed(p.id)+'/10</span>':'')+'<strong>'+score(p.id)+'</strong></div>').join(''):'<div class="empty">Noch keine Punkte</div>';
 $('history').innerHTML=state.rounds.map((r,i)=>'<details '+(i===state.rounds.length-1?'open':'')+'><summary>Runde '+(i+1)+' · '+state.players.filter(p=>r[p.id]!==undefined).length+'/'+state.players.length+'</summary>'+state.players.map(p=>'<div class="entry"><span>'+safe(p.name)+'</span><span>'+(r[p.id]??'–')+(state.game==='phase10'&&r[p.id]!==undefined?(r._phases?.[p.id]?' · ✓ Phase':' · ↻ Phase'):'')+' '+(!state.finished&&r[p.id]!==undefined?'<button data-edit="'+i+':'+safe(p.id)+'" style="padding:5px 8px;font-size:12px">Ändern</button>':'')+'</span></div>').join('')+'</details>').join('');
 document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
 $('finishedBanner').classList.toggle('hidden',!state.finished);
