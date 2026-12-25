@@ -93,4 +93,4 @@ function celebrate(name){const overlay=$('celebration');$('winnerName').textCont
 $('closeCelebration').onclick=()=>$('celebration').classList.add('hidden');
 $('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;$('soundToggle').textContent=soundEnabled?'🔊 Ton an':'🔇 Ton aus'};
 render();setInterval(()=>{if(state.running&&!state.finished)$('timer').textContent=time(duration());document.querySelectorAll('[data-turntime]').forEach(el=>el.textContent=time(turnTime(el.dataset.turntime)))},1000);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+// Preview deliberately avoids registering the production service worker.
