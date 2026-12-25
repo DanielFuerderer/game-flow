@@ -86,7 +86,7 @@ function renderStatistics(){
  const games=$('statsGame'),first=$('statsPlayerA'),second=$('statsPlayerB');
  const entries=archive.filter(a=>a&&a.snapshot&&Array.isArray(a.snapshot.players));
  const names=[...new Set(entries.flatMap(a=>a.snapshot.players.map(p=>p.name)))].sort((a,b)=>a.localeCompare(b,'de'));
- const gameIds=[...new Set(entries.map(a=>a.game))].sort();
+ const gameIds=[...new Set([...Object.keys(GAME_LABELS),...entries.map(a=>a.game)])].sort((a,b)=>(GAME_LABELS[a]||a).localeCompare(GAME_LABELS[b]||b,'de'));
  function options(el,values,label){const old=el.value;el.innerHTML='<option value="">'+label+'</option>'+values.map(v=>'<option value="'+safe(v)+'">'+safe(el===games?(GAME_LABELS[v]||v):v)+'</option>').join('');el.value=values.includes(old)?old:''}
  options(games,gameIds,'Alle Spiele');options(first,names,'Alle Spieler');options(second,names,'Alle Gegner');
  const aName=first.value,bName=second.value,game=games.value;
