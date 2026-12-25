@@ -46,7 +46,7 @@ document.body.classList.toggle('has-players',state.players.length>0);
 $('game').value=state.game;$('game').disabled=state.finished;
 $('gameTitle').textContent=({phase10:'Phase 10',qwirkle:'Qwirkle',frei:'Freies Spiel',skyjo:'Skyjo',wizard:'Wizard'})[state.game]||'Spiel';$('activeGameLogo').src='./logos/'+state.game+'.png';
 $('subtitle').textContent=state.finished?'Abgeschlossene Partie':state.running?'Viel Spaß beim Spielen!':'Spiel pausiert';
-$('timer').textContent=time(duration());$('pause').textContent=state.running?'⏸ Pause':'▶ Weiter';$('pause').disabled=state.finished;
+$('timer').textContent=time(duration());$('pause').textContent=state.running?'⏸':'▶';$('pause').setAttribute('aria-label',state.running?'Zeit pausieren':'Zeit fortsetzen');$('pause').title=state.running?'Zeit pausieren':'Zeit fortsetzen';$('pause').disabled=state.finished;
 $('rankingRule').textContent=state.game!=='phase10'?'↑ Meiste Punkte':'↑ Phase · ↓ Strafpunkte';
 $('roundTitle').textContent='🎯 Runde '+state.rounds.length;
 const r=round(),count=state.players.filter(p=>r[p.id]!==undefined).length;
