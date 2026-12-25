@@ -26,7 +26,7 @@ let activeTurn=null,turnStarted=0;let soundEnabled=true;
 if(!Array.isArray(state.rounds)||!Array.isArray(state.players))state=blank();
 if(state.startedAt===undefined){state.startedAt=Date.now();state.elapsedMs=0;state.running=true;state.finished=false}
 state.players=state.players.map((p,i)=>({...p,id:p.id||String(i),color:p.color||COLORS[i%COLORS.length]}));
-window.gameFlowHasNoActiveGame=()=>!state.players.length&&!state.rounds.some(r=>Object.keys(r).some(k=>!k.startsWith('_')));window.gameFlowStartSelected=game=>{localStorage.setItem('game-flow-last-type',game);stopTurn();state=blank(game);state.running=true;state.startedAt=Date.now();render()};const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+'-archive',JSON.stringify(archive))};
+window.gameFlowHasNoActiveGame=()=>state.finished||(!state.players.length&&!state.rounds.some(r=>Object.keys(r).some(k=>!k.startsWith('_'))));window.gameFlowStartSelected=game=>{localStorage.setItem('game-flow-last-type',game);stopTurn();state=blank(game,state.players.map(p=>({...p})));state.running=true;state.startedAt=Date.now();render()};window.gameFlowPickerPlayers=()=>state.players.map(p=>({id:p.id,name:p.name}));window.gameFlowPickerRemove=id=>{state.players=state.players.filter(p=>p.id!==id);render()};window.gameFlowPickerClear=()=>{state.players=[];render()};window.gameFlowPickerAdd=name=>{name=name.trim();if(!name||state.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return false;state.players.push({id:globalThis.crypto?.randomUUID?.()||String(Date.now()),name,color:COLORS[state.players.length%COLORS.length]});render();return true};const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+'-archive',JSON.stringify(archive))};
 const round=()=>state.rounds[state.rounds.length-1];
 const score=id=>state.rounds.reduce((n,r)=>n+(Number(r[id])||0),0);
 const completed=id=>state.rounds.filter(r=>r._phases?.[id]===true).length;
@@ -43,7 +43,7 @@ const time=ms=>{let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(
 function ranks(){return [...state.players].sort((a,b)=>state.game!=='phase10'?score(b.id)-score(a.id):(completed(b.id)-completed(a.id)||score(a.id)-score(b.id)))}
 let previousPlayerIds=new Set(state.players.map(p=>p.id));function render(){
 document.body.classList.toggle('has-players',state.players.length>0);
-$('game').value=state.game;$('game').disabled=state.finished;
+$('game').value=state.game;$('game').disabled=state.finished;$('newGame').textContent=state.finished?'＋ Neues Spiel':'Spiel beenden';
 $('gameTitle').textContent=({phase10:'Phase 10',qwirkle:'Qwirkle',frei:'Freies Spiel',skyjo:'Skyjo',wizard:'Wizard'})[state.game]||'Spiel';$('activeGameLogo').src='./'+state.game+'.png';
 $('subtitle').textContent=state.finished?'Abgeschlossene Partie':state.running?'Viel Spaß beim Spielen!':'Spiel pausiert';
 $('timer').textContent=time(duration());$('pause').innerHTML=state.running?'<span aria-hidden="true">⏸</span>':'<span aria-hidden="true">▶</span>'; $('pause').setAttribute('aria-label',state.running?'Zeit pausieren':'Zeit fortsetzen');$('pause').title=state.running?'Zeit pausieren':'Zeit fortsetzen';$('pause').disabled=state.finished;
@@ -87,7 +87,7 @@ $('next').onclick=()=>{if(state.players.some(p=>round()[p.id]===undefined))retur
 $('pause').onclick=()=>{if(state.running){stopTurn();state.elapsedMs=duration();state.running=false}else{state.startedAt=Date.now();state.running=true;if(state.selected)startTurn(state.selected)}render()};
 $('finish').onclick=()=>{if(!confirm('Partie beenden und im Archiv speichern?'))return;stopTurn();state.elapsedMs=duration();state.running=false;state.finished=true;const list=ranks(),top=list[0],winners=list.filter(p=>state.game!=='phase10'?score(p.id)===score(top.id):completed(p.id)===completed(top.id)&&score(p.id)===score(top.id));archive.unshift({game:state.game,endedAt:Date.now(),duration:state.elapsedMs,rounds:state.rounds.filter(r=>state.players.some(p=>r[p.id]!==undefined)).length,winner:winners.map(p=>p.name).join(' & '),snapshot:JSON.parse(JSON.stringify(state))});render();celebrate(winners.map(p=>p.name).join(' & '))};
 function newGame(game=state.game){if(!confirm('Neue Partie starten? Der aktuelle Spielstand wird ersetzt. Beende die Partie vorher, um sie zu archivieren.'))return;stopTurn();state=blank(game);render()}
-$('newGame').onclick=()=>{if(!confirm('Zur Spielauswahl zurückkehren?'))return;stopTurn();state=blank();render();window.gameFlowShowPicker?.()};
+$('newGame').onclick=()=>{if(!state.finished){if(!confirm('Spiel beenden? Die aktuelle Partie wird ohne Siegerwertung verlassen.'))return;stopTurn();state.elapsedMs=duration();state.running=false;state.finished=true}window.gameFlowShowPicker?.();render()};
 $('game').onchange=e=>{const value=e.target.value;if(state.rounds.some(r=>state.players.some(p=>r[p.id]!==undefined))){if(!confirm('Spiel wechseln? Die bisherigen Runden werden zurückgesetzt.'))return render()}stopTurn();localStorage.setItem('game-flow-last-type',value);state=blank(value);render()};
 $('archiveToggle').onclick=()=>{$('archivePanel').classList.toggle('hidden');$('archivePanel').scrollIntoView({behavior:'smooth'})};
 $('closeArchive').onclick=()=>{$('archivePanel').classList.add('hidden')};
