@@ -47,6 +47,21 @@ jobs:
           SHORT=$(git rev-parse --short=7 HEAD)
           printf '{"version":"0.1.%s","commit":"%s"}\n' "$PATCH" "$SHORT" > preview/version.json
           sed -i -E "s#app\\.js\\?v=preview-[0-9]+#app.js?v=${SHORT}#g" preview/index.html
+      - name: Promote preview to live app
+        shell: bash
+        run: |
+          cp -a preview/. .
+          sed -i 's#href="../manifest.webmanifest"#href="./manifest.webmanifest"#g' index.html
+          # Enable PWA updates for the published root application.
+          cat >> app.js <<'EOF'
+
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          }
+          EOF
+          node --check app.js
+          test -f index.html
+          test -f version.json
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
