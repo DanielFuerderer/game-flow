@@ -208,7 +208,14 @@ body:not(.game-started) .headerGame{visibility:hidden!important;pointer-events:n
 #editor:has(#phaseBox:not(.hidden)) #phaseBox .notice{font-size:11px;margin:2px 0 5px}
 #editor:has(#phaseBox:not(.hidden)) #phaseBox details{font-size:12px}
 #editor:has(#phaseBox:not(.hidden)) .row{margin-top:7px!important}
-</style><style>.edit-player-phase{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border:0;background:#e8effb;color:#355fa1;border-radius:7px;width:25px;height:25px;padding:0;margin-left:5px;font-size:16px;cursor:pointer}.edit-player-phase:hover{background:#d6e5fc}.edit-player-phase:disabled{opacity:.35;cursor:default}</style></head><body class="preview-loading"><div id="gfIntro" role="presentation" title="Antippen zum Überspringen"><div class="introText introFirst">game-flow</div><div class="introText introSecond">dein Spielleiter</div></div><script>document.addEventListener("DOMContentLoaded",function(){
+</style><style>.edit-player-phase{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border:0;background:#e8effb;color:#355fa1;border-radius:7px;width:25px;height:25px;padding:0;margin-left:5px;font-size:16px;cursor:pointer}.edit-player-phase:hover{background:#d6e5fc}.edit-player-phase:disabled{opacity:.35;cursor:default}</style><style>
+#scores .edit-player-phase{appearance:none!important;background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;opacity:.42;padding:4px 8px;min-width:32px;min-height:32px;font-size:17px;cursor:pointer;position:relative;z-index:2;touch-action:manipulation}
+#scores .edit-player-phase:hover,#scores .edit-player-phase:focus-visible{opacity:1}
+#scores .phase-adjust{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;width:100%;margin:10px 0;padding:10px;border-radius:12px;background:rgba(127,155,201,.12);border:1px solid rgba(127,155,201,.22)}
+#scores .phase-adjust button{flex:0 0 36px;width:36px;height:36px;border-radius:9px;padding:0;font-size:22px;cursor:pointer}
+#scores .phase-adjust input[type=range]{display:block!important;flex:1 1 90px;min-width:90px;accent-color:#7ea8fa;cursor:pointer}
+#scores .phase-adjust span{font-size:12px;font-weight:700;white-space:nowrap}
+</style></head><body class="preview-loading"><div id="gfIntro" role="presentation" title="Antippen zum Überspringen"><div class="introText introFirst">game-flow</div><div class="introText introSecond">dein Spielleiter</div></div><script>document.addEventListener("DOMContentLoaded",function(){
 const overlay=document.getElementById('gfIntro'), word=overlay.querySelector('.introSecond');
 let finished=false, pulseTimer;const brand=document.querySelector('.top .headerTagline');
 function schedulePulse(){pulseTimer=setTimeout(()=>{if(document.visibilityState==='visible'){const brand=document.querySelector('.top .headerTagline');brand.classList.remove('glow');void brand.offsetWidth;brand.classList.add('glow');setTimeout(()=>brand.classList.remove('glow'),800)}schedulePulse()},20000+Math.random()*10000)}
