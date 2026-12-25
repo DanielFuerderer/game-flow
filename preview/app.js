@@ -1,0 +1,96 @@
+'use strict';
+const PHASES=[["Zwei Drillinge","3 3 3 + 7 7 7"],["Drilling + Viererfolge","5 5 5 + 2 3 4 5"],["Vierling + Viererfolge","8 8 8 8 + 4 5 6 7"],["Siebenerfolge","1 2 3 4 5 6 7"],["Achterfolge","2 3 4 5 6 7 8 9"],["Neunerfolge","1 2 3 4 5 6 7 8 9"],["Zwei Vierlinge","4 4 4 4 + 9 9 9 9"],["Sieben Karten einer Farbe","🔴 1 3 4 6 8 9 11"],["Fünfling + Zwilling","6 6 6 6 6 + 2 2"],["Fünfling + Drilling","9 9 9 9 9 + 3 3 3"]];
+const CARD_GROUPS=[
+[[3,3,3],[7,7,7]],
+[[5,5,5],[2,3,4,5]],
+[[8,8,8,8],[4,5,6,7]],
+[[1,2,3,4,5,6,7]],
+[[2,3,4,5,6,7,8,9]],
+[[1,2,3,4,5,6,7,8,9]],
+[[4,4,4,4],[9,9,9,9]],
+[[1,3,4,6,8,9,11]],
+[[6,6,6,6,6],[2,2]],
+[[9,9,9,9,9],[3,3,3]]
+];
+function phaseCards(index){
+const colors=['rot','gruen','blau','gelb'];
+return '<div class="phase-card-groups">'+CARD_GROUPS[index].map((group,gi)=>'<div class="phase-card-group">'+group.map((value,ci)=>{const color=index===7?'rot':colors[(gi+ci)%4];const filename=color+'_'+String(value).padStart(2,'0')+'.png';return '<img class="phase-card-image" src="./cards/'+filename+'" width="56" height="84" loading="lazy" alt="'+color+'e Spielkarte '+value+'">' }).join('')+'</div>').join('<span class="phase-plus" aria-hidden="true">+</span>')+'</div>';
+}
+const KEY='game-flow-preview-v4',OLD='game-flow-preview-v2',COLORS=['#f18a5b','#5b8de9','#a176e9','#2eaa91','#e5ad39','#d56c9c','#4f9cb7','#8d9d4c'];
+const $=id=>document.getElementById(id);
+const blank=(game='qwirkle',players=[])=>({game,players,rounds:[{}],selected:null,startedAt:Date.now(),elapsedMs:0,running:false,finished:false});
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+let state=read(KEY)||read(OLD)||blank(),archive=read(KEY+'-archive')||[];
+let activeTurn=null,turnStarted=0;let soundEnabled=true;
+if(!Array.isArray(state.rounds)||!Array.isArray(state.players))state=blank();
+if(state.startedAt===undefined){state.startedAt=Date.now();state.elapsedMs=0;state.running=true;state.finished=false}
+state.players=state.players.map((p,i)=>({...p,id:p.id||String(i),color:p.color||COLORS[i%COLORS.length]}));
+window.gameFlowHasNoActiveGame=()=>!state.players.length&&!state.rounds.some(r=>Object.keys(r).some(k=>!k.startsWith('_')));window.gameFlowStartSelected=game=>{stopTurn();state=blank(game);state.running=true;state.startedAt=Date.now();render()};const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+'-archive',JSON.stringify(archive))};
+const round=()=>state.rounds[state.rounds.length-1];
+const score=id=>state.rounds.reduce((n,r)=>n+(Number(r[id])||0),0);
+const completed=id=>state.rounds.filter(r=>r._phases?.[id]===true).length;
+const phaseAt=(id,idx)=>Math.min(10,1+state.rounds.slice(0,idx).filter(r=>r._phases?.[id]===true).length);
+const turnTotals=()=>state.turnTotals??={};
+function removePlayer(id){if(state.finished)return;const p=state.players.find(p=>p.id===id);if(!p)return;if(!confirm('Spieler „'+p.name+'“ entfernen? Seine Punkte in dieser Partie werden gelöscht.'))return;if(activeTurn===id)stopTurn();state.players=state.players.filter(p=>p.id!==id);for(const r of state.rounds){delete r[id];if(r._phases)delete r._phases[id]}if(state.turnTotals)delete state.turnTotals[id];if(state.selected===id)state.selected=null;render()}
+function movePlayer(id,direction){if(state.finished)return;const i=state.players.findIndex(p=>p.id===id),j=i+direction;if(i<0||j<0||j>=state.players.length)return;[state.players[i],state.players[j]]=[state.players[j],state.players[i]];render()}
+
+function stopTurn(){if(activeTurn&&turnStarted&&state.running&&!state.finished){turnTotals()[activeTurn]=(turnTotals()[activeTurn]||0)+Math.max(0,Date.now()-turnStarted)}activeTurn=null;turnStarted=0;persist()}
+function startTurn(id){stopTurn();activeTurn=id;turnStarted=state.running&&!state.finished?Date.now():0}
+const turnTime=id=>(turnTotals()[id]||0)+(activeTurn===id&&turnStarted&&state.running&&!state.finished?Date.now()-turnStarted:0);
+const duration=()=>state.elapsedMs+(state.running&&!state.finished?Math.max(0,Date.now()-state.startedAt):0);
+const time=ms=>{let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].filter((_,i)=>i>0||s>=3600).map(x=>String(x).padStart(2,'0')).join(':')};
+function ranks(){return [...state.players].sort((a,b)=>state.game!=='phase10'?score(b.id)-score(a.id):(completed(b.id)-completed(a.id)||score(a.id)-score(b.id)))}
+function render(){
+$('game').value=state.game;$('game').disabled=state.finished;
+$('gameTitle').textContent=state.game==='phase10'?'Phase 10':state.game==='frei'?'Freies Spiel':'Qwirkle';
+$('subtitle').textContent=state.finished?'Abgeschlossene Partie':state.running?'Viel Spaß beim Spielen!':'Spiel pausiert';
+$('timer').textContent=time(duration());$('pause').textContent=state.running?'⏸ Pause':'▶ Weiter';$('pause').disabled=state.finished;
+$('rankingRule').textContent=state.game!=='phase10'?'↑ Meiste Punkte':'↑ Phase · ↓ Strafpunkte';
+$('roundTitle').textContent='🎯 Runde '+state.rounds.length;
+const r=round(),count=state.players.filter(p=>r[p.id]!==undefined).length;
+$('progress').textContent=count+' / '+state.players.length+' erfasst';
+$('players').innerHTML=state.players.length?state.players.map(p=>{const done=r[p.id]!==undefined;const ph=phaseAt(p.id,state.rounds.length-1);return '<button class="player '+(state.selected===p.id?'selected':'')+'" data-id="'+safe(p.id)+'"><span class="avatar" style="background:'+p.color+'">'+safe(p.name.charAt(0).toUpperCase())+'</span><span class="meta"><strong>'+safe(p.name)+'</strong><small>'+(state.game==='phase10'?(completed(p.id)>=10?'Alle Phasen geschafft · ':'Phase '+ph+' · '):'')+(state.game==='phase10'?PHASES[ph-1][0]+' · ':'')+(done?r[p.id]+' Punkte':'Noch offen')+'</small></span><span class="status">'+(done?'✅':'○')+'</span></button>'}).join(''):'<div class="empty">Füge Mitspieler hinzu, um loszulegen.</div>';
+$('playerControls').innerHTML=state.finished?'':state.players.map((p,i)=>'<div class="player-control"><span class="control-name">'+safe(p.name)+'</span><div class="player-actions"><button type="button" aria-label="'+safe(p.name)+' nach oben" title="Reihenfolge nach oben" data-move="'+safe(p.id)+':-1" '+(i===0?'disabled':'')+'>↑</button><button type="button" aria-label="'+safe(p.name)+' nach unten" title="Reihenfolge nach unten" data-move="'+safe(p.id)+':1" '+(i===state.players.length-1?'disabled':'')+'>↓</button><button type="button" class="remove-player" aria-label="'+safe(p.name)+' entfernen" title="Spieler entfernen" data-remove="'+safe(p.id)+'">✕</button></div></div>').join('');
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const v=b.dataset.move;const k=v.lastIndexOf(':');movePlayer(v.slice(0,k),Number(v.slice(k+1)))});
+document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removePlayer(b.dataset.remove));
+document.querySelectorAll('.player').forEach(b=>b.onclick=()=>{if(state.finished)return;startTurn(b.dataset.id);state.selected=b.dataset.id;persist();render()});
+const p=state.players.find(p=>p.id===state.selected);
+$('selectedTitle').textContent=p?'✏️ Punkte für '+p.name:'👆 Spieler antippen';
+$('phaseBox').classList.toggle('hidden',state.game!=='phase10'||!p);
+if(p){const ph=phaseAt(p.id,state.rounds.length-1);$('phaseLabel').textContent=completed(p.id)>=10?'Alle Phasen bereits geschafft':'Phase '+ph+' geschafft';$('phaseExample').innerHTML='<strong>'+PHASES[ph-1][0]+'</strong>'+phaseCards(ph-1);$('phaseDone').disabled=completed(p.id)>=10;$('phaseDone').checked=r._phases?.[p.id]??true;}
+const nums=Array.from({length:21},(_,i)=>state.game!=='phase10'?i:i*5);
+$('quick').innerHTML=nums.map(n=>'<button data-points="'+n+'" '+(!p||state.finished?'disabled':'')+'>'+n+'</button>').join('');
+document.querySelectorAll('[data-points]').forEach(b=>b.onclick=()=>record(Number(b.dataset.points)));
+$('save').disabled=!p||state.finished;$('custom').disabled=!p||state.finished;$('add').disabled=state.finished;$('name').disabled=state.finished;
+$('next').disabled=state.finished||!state.players.length||count!==state.players.length;
+$('finish').disabled=state.finished||!state.players.length;
+$('roundPanel').classList.toggle('hidden',state.finished);
+const list=ranks();$('scores').innerHTML=list.length?list.map((p,i)=>'<div class="score"><span style="font-weight:850;color:#8291a7;width:22px">'+(i+1)+'.</span><span class="avatar" style="background:'+p.color+'">'+safe(p.name[0].toUpperCase())+'</span><span class="name"><b>'+safe(p.name)+'</b><small>'+(state.game==='phase10'?(completed(p.id)>=10?'✓ Alle Phasen':'Phase '+Math.min(10,1+completed(p.id))):'Gesamtpunkte')+'</small><small>⏱ Zugzeit: <span data-turntime="'+safe(p.id)+'">'+time(turnTime(p.id))+'</span></small></span><strong>'+score(p.id)+'</strong></div>').join(''):'<div class="empty">Noch keine Punkte</div>';
+$('history').innerHTML=state.rounds.map((r,i)=>'<details '+(i===state.rounds.length-1?'open':'')+'><summary>Runde '+(i+1)+' · '+state.players.filter(p=>r[p.id]!==undefined).length+'/'+state.players.length+'</summary>'+state.players.map(p=>'<div class="entry"><span>'+safe(p.name)+'</span><span>'+(r[p.id]??'–')+(state.game==='phase10'&&r[p.id]!==undefined?(r._phases?.[p.id]?' · ✓ Phase':' · ↻ Phase'):'')+' '+(!state.finished&&r[p.id]!==undefined?'<button data-edit="'+i+':'+safe(p.id)+'" style="padding:5px 8px;font-size:12px">Ändern</button>':'')+'</span></div>').join('')+'</details>').join('');
+document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
+$('finishedBanner').classList.toggle('hidden',!state.finished);
+if(state.finished){const top=list[0],winners=list.filter(p=>state.game!=='phase10'?score(p.id)===score(top.id):completed(p.id)===completed(top.id)&&score(p.id)===score(top.id));$('finishedBanner').textContent='🎉 '+winners.map(p=>p.name).join(' & ')+' '+(winners.length>1?'gewinnen!':'gewinnt!')+' · Spielzeit '+time(duration())}
+$('archive').innerHTML=archive.length?archive.map((a,i)=>'<div class="archive-item"><b>'+(a.game==='phase10'?'Phase 10':a.game==='frei'?'Frei':'Qwirkle')+'</b> · '+new Date(a.endedAt).toLocaleDateString('de-DE')+'<div class="muted">'+safe(a.winner)+' · '+time(a.duration)+' · '+a.rounds+' Runden</div></div>').join(''):'<div class="empty">Hier erscheinen beendete Partien.</div>';
+persist();
+}
+function record(n){if(state.finished||!state.selected||!Number.isInteger(n)||n<0)return;const id=state.selected;round()[id]=n;if(state.game==='phase10'){round()._phases??={};round()._phases[id]=completed(id)<10&&$('phaseDone').checked}stopTurn();const idx=state.players.findIndex(p=>p.id===id);state.selected=state.players.find((p,i)=>i>idx&&round()[p.id]===undefined)?.id||state.players.find(p=>round()[p.id]===undefined)?.id||null;if(state.selected)startTurn(state.selected);$('custom').value='';render()}
+function edit(value){const [i,id]=value.split(':');const r=state.rounds[Number(i)];const answer=prompt('Punkte korrigieren:',r[id]);if(answer===null)return;const n=Number(answer);if(!Number.isInteger(n)||n<0)return alert('Bitte eine ganze, nichtnegative Punktzahl eingeben.');r[id]=n;if(state.game==='phase10'){r._phases??={};r._phases[id]=confirm('Hat der Spieler die Phase geschafft?')}render()}
+$('save').onclick=()=>{if($('custom').value.trim())record(Number($('custom').value))};
+$('custom').onkeydown=e=>{if(e.key==='Enter')$('save').click()};
+$('add').onclick=()=>{const name=$('name').value.trim();if(!name||state.finished)return;if(state.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Dieser Name ist bereits vorhanden.');state.players.push({id:globalThis.crypto?.randomUUID?.()||String(Date.now()),name,color:COLORS[state.players.length%COLORS.length]});$('name').value='';render()};
+$('name').onkeydown=e=>{if(e.key==='Enter')$('add').click()};
+$('phaseDone').onchange=()=>{if(state.selected&&round()[state.selected]!==undefined){round()._phases??={};round()._phases[state.selected]=$('phaseDone').checked;render()}};
+$('next').onclick=()=>{if(state.players.some(p=>round()[p.id]===undefined))return;stopTurn();state.rounds.push({});state.selected=null;render()};
+$('pause').onclick=()=>{if(state.running){stopTurn();state.elapsedMs=duration();state.running=false}else{state.startedAt=Date.now();state.running=true;if(state.selected)startTurn(state.selected)}render()};
+$('finish').onclick=()=>{if(!confirm('Partie beenden und im Archiv speichern?'))return;stopTurn();state.elapsedMs=duration();state.running=false;state.finished=true;const list=ranks(),top=list[0],winners=list.filter(p=>state.game!=='phase10'?score(p.id)===score(top.id):completed(p.id)===completed(top.id)&&score(p.id)===score(top.id));archive.unshift({game:state.game,endedAt:Date.now(),duration:state.elapsedMs,rounds:state.rounds.filter(r=>state.players.some(p=>r[p.id]!==undefined)).length,winner:winners.map(p=>p.name).join(' & '),snapshot:JSON.parse(JSON.stringify(state))});render();celebrate(winners.map(p=>p.name).join(' & '))};
+function newGame(game=state.game){if(!confirm('Neue Partie starten? Der aktuelle Spielstand wird ersetzt. Beende die Partie vorher, um sie zu archivieren.'))return;stopTurn();state=blank(game);render()}
+$('newGame').onclick=()=>{if(!confirm('Zur Spielauswahl zurückkehren?'))return;stopTurn();state=blank();render();window.gameFlowShowPicker?.()};
+$('game').onchange=e=>{const value=e.target.value;if(state.rounds.some(r=>state.players.some(p=>r[p.id]!==undefined))){if(!confirm('Spiel wechseln? Die bisherigen Runden werden zurückgesetzt.'))return render()}stopTurn();state=blank(value);render()};
+$('archiveToggle').onclick=()=>{$('archivePanel').classList.toggle('hidden');$('archivePanel').scrollIntoView({behavior:'smooth'})};
+$('closeArchive').onclick=()=>{$('archivePanel').classList.add('hidden')};
+function celebrate(name){const overlay=$('celebration');$('winnerName').textContent=name;overlay.classList.remove('hidden');const canvas=$('fireworks'),ctx=canvas.getContext('2d');canvas.width=innerWidth;canvas.height=innerHeight;const particles=Array.from({length:220},(_,i)=>{const angle=Math.random()*Math.PI*2,speed=1+Math.random()*5;return{x:canvas.width*(.2+.6*Math.random()),y:canvas.height*(.2+.4*Math.random()),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:80+Math.random()*50,color:'hsl('+Math.floor(Math.random()*360)+' 100% 65%)'}});let frame=0;function draw(){if(overlay.classList.contains('hidden'))return;ctx.clearRect(0,0,canvas.width,canvas.height);for(const p of particles){ctx.fillStyle=p.color;ctx.globalAlpha=Math.max(0,p.life/130);ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life--}ctx.globalAlpha=1;if(++frame<150)requestAnimationFrame(draw)}requestAnimationFrame(draw);if(soundEnabled){try{const ac=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach((hz,i)=>{const osc=ac.createOscillator(),gain=ac.createGain();osc.type='triangle';osc.frequency.value=hz;gain.gain.setValueAtTime(.0001,ac.currentTime+i*.16);gain.gain.exponentialRampToValueAtTime(.11,ac.currentTime+i*.16+.02);gain.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.16+.3);osc.connect(gain).connect(ac.destination);osc.start(ac.currentTime+i*.16);osc.stop(ac.currentTime+i*.16+.31)});setTimeout(()=>ac.close(),1800)}catch(e){}}}
+$('closeCelebration').onclick=()=>$('celebration').classList.add('hidden');
+$('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;$('soundToggle').textContent=soundEnabled?'🔊 Ton an':'🔇 Ton aus'};
+render();setInterval(()=>{if(state.running&&!state.finished)$('timer').textContent=time(duration());document.querySelectorAll('[data-turntime]').forEach(el=>el.textContent=time(turnTime(el.dataset.turntime)))},1000);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
