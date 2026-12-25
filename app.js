@@ -30,7 +30,7 @@ const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));localStorage.
 const round=()=>state.rounds[state.rounds.length-1];
 const score=id=>state.rounds.reduce((n,r)=>n+(Number(r[id])||0),0);
 const completed=id=>Math.max(0,Math.min(10,state.rounds.filter(r=>r._phases?.[id]===true).length+(state.phaseAdjustments?.[id]||0)));
-const phaseAt=(id,idx)=>Math.min(10,1+state.rounds.slice(0,idx).filter(r=>r._phases?.[id]===true).length);
+const phaseAt=(id,idx)=>Math.min(10,Math.max(1,1+state.rounds.slice(0,idx).filter(r=>r._phases?.[id]===true).length+(state.phaseAdjustments?.[id]||0)));
 const turnTotals=()=>state.turnTotals??={};
 function changePhase(id,value){if(state.finished||state.game!=='phase10'||!state.players.some(p=>p.id===id))return;const target=Math.max(1,Math.min(10,Math.round(Number(value))));if(!Number.isFinite(target))return;const actual=state.rounds.filter(r=>r._phases?.[id]===true).length;state.phaseAdjustments??={};state.phaseAdjustments[id]=target-1-actual;render();}
 function openPhaseEditor(id){if(state.finished)return;state.phaseEditor=state.phaseEditor===id?null:id;render();}
