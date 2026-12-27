@@ -1,33 +1,56 @@
 # Game-Flow – Bedienkonzept
 
 ## Leitprinzipien
-- Mobile first, Desktop bleibt nutzbar. Kompakte Oberfläche, große erreichbare Touch-Ziele, einheitliche Kontur-Icons, keine redundanten Beschriftungen.
+- Mobile first, Desktop bleibt nutzbar. Kompakte Oberfläche, gut erreichbare Touch-Ziele (möglichst mindestens 44 × 44 CSS-Pixel), eine konsistente Designsprache, keine redundanten Beschriftungen.
 - Häufige Aktionen direkt sichtbar; seltene Verwaltung in Dialogen oder eingeklappten Bereichen.
 - Keine unnötigen Bestätigungen bei reversiblen Aktionen; Bestätigung bei Löschen, Datenfreigabe und Ersetzen eines Spielstands.
 - Local first: ohne Konto nutzbar; nur bewusst geteilte Gruppen und Partien online. Keine kostenpflichtigen Dienste voraussetzen.
 
-## Dialoge und Navigation
-Dialoge einheitlich über × oben rechts schließen bzw. ungespeicherte Bearbeitung abbrechen. Keine zusätzlichen Zurück-/Abbrechen-Schaltflächen für denselben Vorgang. Nach Abbruch zur aufrufenden Ansicht zurückkehren. Chevron links ausschließlich für Navigation zwischen regulären Ansichten; Speichern als eigene Aktion.
+## Designsystem
+| Token | Farbe / Vorgabe |
+|---|---|
+| Hintergrund | #0d111a |
+| Panel und Dialog | #171e2b |
+| Sekundäre Bedienelemente | #263246 |
+| Hauptaktion | #3565d4 |
+| Primärtext | #f2f5fc |
+| Sekundärtext | #b4c3da |
+| Akzent | #a7c7ff |
+| Erfolg | #62bd98 |
+| Destruktiv | #f1a7aa auf dunklem Hintergrund |
+
+- Kontur-Icons für Statistik, Gruppe, Bearbeiten, Einstellungen, Teilen, Zeitsteuerung und Schließen. Mit zugänglicher Bezeichnung; nicht allein auf Farbe verlassen. Strichstärke ca. 1,8 px und konsistente Größen. Spielbilder und Intro bleiben eigenständig.
+- Blau für Hauptaktionen, zurückhaltende sekundäre Aktionen, destruktive Aktionen klar absetzen. Kontrast auch bei Phase, Bearbeitungsstift und Rundenverlauf erhalten.
+- Einheitliche Radien (Bedienelemente 12–14 px, Panels/Dialogs ca. 20 px), konsistente Abstände und gut sichtbarer Tastaturfokus. Gestrichelte Panels für verfügbare Profile und Neuanlage.
+- Dialoge über × oben rechts schließen bzw. ungespeicherte Bearbeitung abbrechen. Einheitliche Abdunklung, Größe und Anordnung. Eigene Dialoge für normale Bestätigungen und Eingaben; native Plattformdialoge (Installation, Berechtigungen, technische Fehler/Fallbacks) bleiben zulässig. Chevron links ausschließlich für Navigation zwischen regulären Ansichten; Speichern als eigene Aktion.
 
 ## Kopfzeile und Start
-Links Pokal (Statistik) und dynamisches Einzelperson-/Gruppensymbol nebeneinander; rechts Game-Flow. Gruppenkontext bestimmt Statistik und neue Partien. Spielauswahl per Touch-Rad; laufende Gruppenpartien darunter. Zurück zur Spielauswahl per kleinem Chevron.
+- Das Intro bleibt bewusst bei jedem regulären Aufruf erhalten: game-flow → dein Spielleiter als Wiedererkennung. Antippen zum Überspringen und Systemoption für reduzierte Bewegung erhalten.
+- Links Pokal (Statistik) und dynamisches Einzelperson-/Gruppensymbol nebeneinander; rechts Game-Flow. Aktive Gruppe farblich erkennbar, kein zusätzlicher Lokal-/Gruppenname auf der Startseite. Gruppenkontext bestimmt Statistik und neue Partien.
+- Spielauswahl durch direktes Touch-Rad mit Schwung und Einrasten; Maus, Tippen, Tastatur bleiben nutzbar. Vibration dauerhaft aus, kein Schalter. „Weiter“ mit Pfeil als Hauptaktion. Laufende Gruppenpartien darunter. Zurück zur Spielauswahl über Chevron.
 
 ## Installation
 Dezenter Installationsknopf unter der Spielauswahl, nur wenn der Browser eine Installation anbietet oder eine iOS-Anleitung sinnvoll ist. Nativer Installationsdialog, bei iOS Anleitung über Teilen. Im installierten Standalone-Modus und nach bestätigter Installation ausblenden; kein dauerhaftes Kopfzeilensymbol. Eine bereits installierte App lässt sich aus einem normalen Browser-Tab nicht auf jeder Plattform zuverlässig erkennen.
 
 ## Spielerauswahl
-Übernommene Spieler mit Avatar und Namen, einzeln entfernbar. Gäste zeigen Initialen statt Avatar; keine Zusätze „Profil“ oder „Gast“. Namensfeld dient als Filter und zum Hinzufügen von Gästen. Spiel starten oberhalb des stets sichtbaren, dezent gestrichelt umrandeten Profilpanels. Keine auf- oder zuklappbare Liste, kein Chevron. Bei Eingabe eines neuen Namens erscheint zusätzlich die gestrichelte Aktion zum Anlegen eines Profils mit vorausgefülltem Namen. Keine große Alle-entfernen-Schaltfläche.
+- Überschrift „Mitspieler“, ausgewählter Spieltyp dezent sichtbar. Übernommene Spieler mit Avatar und Namen, einzeln entfernbar und vor Beginn umsortierbar. Gäste zeigen Initialen; keine Zusätze „Profil“ oder „Gast“.
+- Namensfeld dient als Filter und zum Hinzufügen von Gästen. Profile im stets sichtbaren gestrichelten Panel; bei Nameingabe Aktion zum Neuanlegen mit vorausgefülltem Namen. Kein Aufklappen. Eigene Profile direkt per Stift bearbeiten; fremde nur auswählen.
+- „Spiel starten“ gut erreichbar unter Profilpanel, deaktiviert bis zur Mindestanzahl (Freies Spiel 1, Wizard 3, Backgammon genau 2, andere 2). Kein unnötiges Alle-entfernen.
 
 ## Profilverwaltung
-Zwei Zugänge: kleines Profilverwaltungssymbol neben Bestehende Profile und Meine Profile im Gruppendialog. Kein zusätzliches dauerhaftes Kopfzeilensymbol.
-Galerie eigener Profile mit Avatar, Name und Bearbeitungsstift; Plus-Kachel für neue Profile. Antippen öffnet Editor mit Name, Haarfarbe/-länge, Hautfarbe, Kleidung, Foto/Selfie und Gruppenfreigaben. Löschen nur im Editor. Import/Export am unteren Rand der Galerie. Fremde Gruppenprofile sind zur Spielerauswahl verfügbar, nicht zur lokalen Bearbeitung.
-Profile haben stabile IDs; Gastnamen sind keine Profilidentitäten. Export enthält Bearbeitungsschlüssel und ist vertraulich zu behandeln.
+- Zwei Zugänge: Verwaltungssymbol am Profilpanel und Meine Profile im Gruppendialog.
+- Galerie eigener Profile mit Avatar, Name und Bearbeitungsstift; Plus-Kachel für neue Profile. Editor mit Avatarvorschau, Foto-/Selfie-Auswahl am Kamerasymbol, Name, Haarfarbe/-länge, Hautfarbe und Kleidung. Augen (zufällig, offen, geschlossen, Brille), Gesichtsausdruck, Bart und Hintergrund direkt sichtbar; optionale externe Generatoren unter „Weitere Avatar-Optionen“. Sinnvolle Standards: braune kurze Haare, mittlerer heller Hautton, blaues Oberteil, offene Augen, Lächeln, kein Bart, neutraler Hintergrund. Änderungen am lokalen Avatar unmittelbar sichtbar; Zufall ist pro Auswahl stabil.
+- Eigene Avatar-Optionen werden lokal gespeichert. Bei DiceBear die gewählten Optionen als Parameter übergeben, soweit der Dienst sie unterstützt. Externe Generatoren nur bewusst öffnen; keine automatische Übertragung eines Selfies. Gruppenfreigaben explizit kennzeichnen.
+- Speichern als einzige Hauptaktion, Löschen separat. Import/Export am unteren Rand der Galerie. Profile haben stabile IDs; Gastnamen sind keine Profilidentitäten. Export enthält Bearbeitungsschlüssel und ist vertraulich zu behandeln.
 
 ## Gruppen
-Gruppensymbol öffnet bekannte Gruppen und Lokal, darunter Erstellen, Beitreten (QR oder Link), Teilen. Weitere Einstellungen eingeklappt. Zuletzt gewählte Gruppe merken. Gruppenprofile explizit freigeben, Änderungen durch Besitzer/Schlüssel schützen. Ähnliche Namen nur nach Bestätigung für Statistik zuordnen. Gruppenpartien automatisch teilen und Ergebnisse archivieren; lokale Partien bleiben privat. QR-Erzeugung lokal.
+Gruppensymbol öffnet bekannte Gruppen und Lokal, darunter Erstellen, Beitreten (QR oder Link), Teilen. Weitere Einstellungen eingeklappt. Zuletzt gewählte Gruppe merken. Gruppenprofile explizit freigeben, Änderungen durch Besitzer/Schlüssel schützen. Ähnliche Namen nur nach Bestätigung für Statistik zuordnen. Gruppenpartien automatisch teilen und Ergebnisse archivieren; lokale Partien bleiben privat. QR-Erzeugung für Gruppen lokal.
 
 ## Spielbetrieb
-Mobil Eingabe und Spielstand als Ansichten, Desktop nebeneinander. Runde automatisch abschließen, wenn alle Punkte erfasst sind. Manuelle und Spracheingabe über Spielstand; Spracheingabe erst nach Bestätigung übernehmen. Phase 10: Fortschritt und Phase vor Strafpunkten. Leere vorbereitete Runden nicht im Verlauf anzeigen.
+- Mobil bestehende Ansicht „Eingabe“ und „Spielstand“ mit Reitern am unteren Rand unverändert; scrollbarer Inhalt bei vielen Spielern. Auf Desktop beide Bereiche nebeneinander. Keine neue Navigationsstruktur.
+- Erster Spieler automatisch ausgewählt, aktiver Spieler klar hervorgehoben. Direktes Speichern durch Punktetipp, automatische Auswahl des nächsten Spielers und Rundenabschluss. Kurzzeitige Rückgängig-Aktion für letzte Punkteingabe (auch bei Rundenwechsel); keinen fremden/synchronisierten Spielstand überschreiben. Manuelle Punktzahl separat speichern.
+- Manuelle und Spracheingabe über Spielstand; Spracheingabe erst nach Bestätigung übernehmen. Phase 10: Fortschritt und Phase vor Strafpunkten. Skyjo und Backgammon: niedrigere Summen vorrangig; Qwirkle/Wizard/Frei: höhere Summen vorrangig. Neueste Runde oben, ältere einklappbar; leere vorbereitete Runden nicht anzeigen.
+- Eine Stop-Aktion. Dialog „Spiel beenden?“ mit „Spiel beenden“ (mit Wertung archivieren, Ergebnis anzeigen) oder „Spiel abbrechen“ (ohne Wertung verlassen). Bei leerem Spiel kein Sieger erfinden. × setzt Spiel fort. Nach Wertung über Neustart zur Auswahl; bei Abbruch direkt zur Auswahl.
 
 ## Abnahme
 Bei Änderungen Syntax, mobile und Desktop-Ansicht, lokale Persistenz, gegebenenfalls zwei Geräte und Gruppen-Synchronisation prüfen. Deployment-Status separat ausweisen. Dieses Dokument beschreibt Zielverhalten; nicht jede Funktion ist bereits geräteübergreifend verifiziert.
