@@ -9,6 +9,9 @@
 ## Kopfzeile und Start
 Links Pokal (Statistik) und dynamisches Einzelperson-/Gruppensymbol nebeneinander; rechts Game-Flow. Gruppenkontext bestimmt Statistik und neue Partien. Spielauswahl per Touch-Rad; laufende Gruppenpartien darunter. Zurück zur Spielauswahl per kleinem Chevron.
 
+## Installation
+Dezenter Installationsknopf unter der Spielauswahl, nur wenn der Browser eine Installation anbietet oder eine iOS-Anleitung sinnvoll ist. Nativer Installationsdialog, bei iOS Anleitung über Teilen. Im installierten Standalone-Modus und nach bestätigter Installation ausblenden; kein dauerhaftes Kopfzeilensymbol. Eine bereits installierte App lässt sich aus einem normalen Browser-Tab nicht auf jeder Plattform zuverlässig erkennen.
+
 ## Spielerauswahl
 Übernommene Spieler mit Avatar und Namen, einzeln entfernbar. Gäste zeigen Initialen statt Avatar; keine Zusätze „Profil“ oder „Gast“. Namensfeld dient als Filter und zum Hinzufügen von Gästen. Spiel starten oberhalb der standardmäßig offenen Liste bestehender Profile. Keine große Alle-entfernen-Schaltfläche.
 
