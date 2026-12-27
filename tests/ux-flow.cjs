@@ -33,3 +33,16 @@ assert.ok(run('avatarMarkup({id:"a",kind:"profile",appearance:{eyes:"glasses",be
 assert.ok(run('avatarMarkup({id:"a",kind:"profile",appearance:{background:"#b9d8f3"}})').includes('fill="#b9d8f3"'));
 assert.equal(run('avatarEyes({eyes:"random",eyeSeed:"aaa"},{})'),run('avatarEyes({eyes:"random",eyeSeed:"aaa"},{})'));
 console.log('PASS ranking, automatic round, undo across round boundary, conflict guard, finish/abort, local avatar options');
+const domNode=tag=>({tag,children:[],attributes:{},hidden:false,append(...n){this.children.push(...n)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attributes[k]=v}});
+const groupCtx=vm.createContext({document:{createElement:domNode},GAME_LABELS:{phase10:'Phase 10',qwirkle:'Qwirkle'},gfIcon:()=>'<svg/>'});
+vm.runInContext(section('function renderActiveGroupGames(', 'function closeButton('),groupCtx);
+const host=domNode('section');let openedGame=null,sharedGame=null;
+groupCtx.renderActiveGroupGames(host,[],()=>{},()=>{});assert.equal(host.hidden,true);assert.equal(host.children.length,0);
+const game={id:'g1',game:'phase10',players:['Anna','Ben']};
+groupCtx.renderActiveGroupGames(host,[game],g=>openedGame=g,g=>sharedGame=g);
+assert.equal(host.hidden,false);assert.equal(host.children[0].textContent,'Laufende Partien');
+const row=host.children[1],open=row.children[0],share=row.children[1];
+assert.equal(open.children[0].children[0].textContent,'Phase 10');assert.equal(open.children[0].children[1].textContent,'Anna, Ben');open.onclick();share.onclick();
+assert.equal(openedGame,game);assert.equal(sharedGame,game);
+groupCtx.renderActiveGroupGames(host,undefined,()=>{},()=>{});assert.equal(host.hidden,true);
+console.log('PASS compact group list, no blank panel, separate open/share actions');

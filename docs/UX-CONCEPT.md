@@ -27,7 +27,7 @@
 ## Kopfzeile und Start
 - Das Intro bleibt bewusst bei jedem regulären Aufruf erhalten: game-flow → dein Spielleiter als Wiedererkennung. Antippen zum Überspringen und Systemoption für reduzierte Bewegung erhalten.
 - Links Pokal (Statistik) und dynamisches Einzelperson-/Gruppensymbol nebeneinander; rechts Game-Flow. Aktive Gruppe farblich erkennbar, kein zusätzlicher Lokal-/Gruppenname auf der Startseite. Gruppenkontext bestimmt Statistik und neue Partien.
-- Spielauswahl durch direktes Touch-Rad mit Schwung und Einrasten; Maus, Tippen, Tastatur bleiben nutzbar. Vibration dauerhaft aus, kein Schalter. „Weiter“ mit Pfeil als Hauptaktion. Laufende Gruppenpartien darunter. Zurück zur Spielauswahl über Chevron.
+- Spielauswahl durch direktes Touch-Rad mit Schwung und Einrasten; Maus, Tippen, Tastatur bleiben nutzbar. Vibration dauerhaft aus, kein Schalter. „Weiter“ mit Pfeil als Hauptaktion. Laufende Gruppenpartien darunter als schlichte Liste ohne Panel, Zähler oder Leerzustand. Je Zeile Spielname und Mitspieler; Antippen öffnet die Partie, ein separates Kontur-Icon teilt den Link. Ohne laufende Partie ist die Liste ausgeblendet. Zurück zur Spielauswahl über Chevron.
 
 ## Installation
 Dezenter Installationsknopf unter der Spielauswahl, nur wenn der Browser eine Installation anbietet oder eine iOS-Anleitung sinnvoll ist. Nativer Installationsdialog, bei iOS Anleitung über Teilen. Im installierten Standalone-Modus und nach bestätigter Installation ausblenden; kein dauerhaftes Kopfzeilensymbol. Eine bereits installierte App lässt sich aus einem normalen Browser-Tab nicht auf jeder Plattform zuverlässig erkennen.
