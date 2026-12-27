@@ -6,6 +6,9 @@
 - Keine unnötigen Bestätigungen bei reversiblen Aktionen; Bestätigung bei Löschen, Datenfreigabe und Ersetzen eines Spielstands.
 - Local first: ohne Konto nutzbar; nur bewusst geteilte Gruppen und Partien online. Keine kostenpflichtigen Dienste voraussetzen.
 
+## Dialoge und Navigation
+Dialoge einheitlich über × oben rechts schließen bzw. ungespeicherte Bearbeitung abbrechen. Keine zusätzlichen Zurück-/Abbrechen-Schaltflächen für denselben Vorgang. Nach Abbruch zur aufrufenden Ansicht zurückkehren. Chevron links ausschließlich für Navigation zwischen regulären Ansichten; Speichern als eigene Aktion.
+
 ## Kopfzeile und Start
 Links Pokal (Statistik) und dynamisches Einzelperson-/Gruppensymbol nebeneinander; rechts Game-Flow. Gruppenkontext bestimmt Statistik und neue Partien. Spielauswahl per Touch-Rad; laufende Gruppenpartien darunter. Zurück zur Spielauswahl per kleinem Chevron.
 
