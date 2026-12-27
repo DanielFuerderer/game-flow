@@ -1,1 +1,26 @@
-{"name":"Game-Flow","short_name":"Game-Flow","start_url":"./","display":"standalone","background_color":"#f3f6fa","theme_color":"#162b4d","lang":"de"}
+{
+  "name": "Game-Flow – dein Spielleiter",
+  "short_name": "Game-Flow",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121e34",
+  "theme_color": "#172d52",
+  "lang": "de",
+  "description": "Dein Spielleiter für gemeinsame Spiele, Spielerprofile und Statistiken.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
