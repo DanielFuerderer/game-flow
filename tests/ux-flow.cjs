@@ -77,12 +77,12 @@ for(const eyes of ['open','closed','glasses','random']){
  assert.equal(p.get('accessoriesProbability'),eyes==='glasses'?'100':eyes==='random'?'35':'0');
  assert.equal(p.get('accessoriesVariant'),'prescription01,prescription02,round');
 }
-for(const [expression,mouth] of Object.entries({smile:'smile',grin:'twinkle',neutral:'serious',surprised:'disbelief'})){
+for(const [expression,mouth] of Object.entries({random:'smile,twinkle,serious,disbelief',smile:'smile',grin:'twinkle',neutral:'serious',surprised:'disbelief'})){
  const p=appearance({expression});assert.equal(p.get('mouthVariant'),mouth);assert.equal(p.get('mouthProbability'),'100');
 }
-for(const beard of ['none','mustache','beard']){
- const p=appearance({beard});assert.equal(p.get('facialHairProbability'),beard==='none'?'0':'100');
- assert.equal(p.get('facialHairVariant'),beard==='mustache'?'moustacheFancy,moustacheMagnum':'beardMajestic,beardMedium');
+for(const beard of ['none','random','mustache','beard']){
+ const p=appearance({beard});assert.equal(p.get('facialHairProbability'),beard==='none'?'0':beard==='random'?'67':'100');
+ assert.equal(p.get('facialHairVariant'),beard==='random'?'moustacheFancy,moustacheMagnum,beardMajestic,beardMedium':beard==='mustache'?'moustacheFancy,moustacheMagnum':'beardMajestic,beardMedium');
 }
 const colors=appearance({hair:'#d6ae58',skin:'#794c35',shirt:'#2eaa91',background:'#c8e3d5'});
 for(const [k,v] of Object.entries({hairColor:'d6ae58',facialHairColor:'d6ae58',skinColor:'794c35',clothesColor:'2eaa91',backgroundColor:'c8e3d5'}))assert.equal(colors.get(k),v);
@@ -90,3 +90,15 @@ assert.equal(colors.get('clothesGraphicProbability'),'0');
 for(const obsolete of ['top','eyes','accessories','mouth','facialHair','clothes','eyebrows'])assert.equal(colors.has(obsolete),false);
 assert.match(src,/api\.dicebear\.com\/11\.x\/avataaars\/svg/);
 console.log('PASS DiceBear 11.x variant allowlists, probabilities and fixed colors for every profile option');
+
+const url=run('diceBearUrl({length:"long",eyes:"glasses",beard:"random",expression:"random"})');
+assert.match(url,/topVariant=straight01,straight02,straightAndStrand(?:&|$)/);
+assert.match(url,/mouthVariant=smile,twinkle,serious,disbelief(?:&|$)/);
+assert.doesNotMatch(url,/%2C/i); // literal separators required by DiceBear HTTP API
+assert.equal(run('avatarMouth({expression:"random",expressionSeed:"abc"},{id:"x"})'),run('avatarMouth({expression:"random",expressionSeed:"abc"},{id:"x"})'));
+assert.equal(run('avatarBeard({beard:"random",beardSeed:"abc"},"#62432e",{id:"x"})'),run('avatarBeard({beard:"random",beardSeed:"abc"},"#62432e",{id:"x"})'));
+assert.equal(new Set(Array.from({length:20},(_,i)=>run(`avatarBeard({beard:"random",beardSeed:"${i}"},"#62432e",{})`))).size,3);
+assert.equal(new Set(Array.from({length:20},(_,i)=>run(`avatarMouth({expression:"random",expressionSeed:"${i}"},{})`))).size,4);
+assert.match(src,/'Bart',\['none','random','mustache','beard'\]/);
+assert.match(src,/'Gesichtsausdruck',\['random','smile','grin','neutral','surprised'\]/);
+console.log('PASS stable local random choices, random DiceBear variants, literal API separators and UI options');
