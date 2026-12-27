@@ -325,7 +325,8 @@ window.gameFlowIntroFinished=()=>{if(window.gameFlowHasNoActiveGame?.())open();e
  }
  select('entry');
  document.getElementById('next').addEventListener('click',()=>select('scores'));
+ window.gameFlowSelectView=select;
  document.getElementById('confirmPickerPlayers').addEventListener('click',()=>select('entry'));
 })();
 </script>
-<style>body:has(#gamePicker.visible)>main,body:not(.game-started)>main{display:none!important}body:has(#gamePicker.visible) .top .headerTagline{display:flex!important}body:has(#gamePicker.visible) .top #sessionStatus,body:has(#gamePicker.visible) .top #shareSession{display:none!important}</style></body></html>
+<style>body:has(#gamePicker.visible)>main,body:not(.game-started)>main{display:none!important}body:has(#gamePicker.visible) .top .headerTagline{display:flex!important}body:has(#gamePicker.visible) .top #sessionStatus,body:has(#gamePicker.visible) .top #shareSession{display:none!important}</style><style>#scores .score .name>b{font-size:22px;line-height:1.2;font-weight:750}@media(max-width:760px){#mobileViews{position:relative;z-index:30;flex:none;pointer-events:auto;touch-action:manipulation}#mobileViews button{pointer-events:auto;touch-action:manipulation}main.shell[data-view=entry]>.layout>div:first-child{display:block!important}main.shell[data-view=entry]>.layout>div:last-child{display:none!important}main.shell[data-view=scores]>.layout>div:first-child{display:none!important}main.shell[data-view=scores]>.layout>div:last-child{display:block!important}main.shell:has(#roundPanel.hidden)>.layout>div:last-child{display:block!important}}</style></body></html>
