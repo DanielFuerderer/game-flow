@@ -519,11 +519,20 @@ body .top .groupHeader #archiveToggle,body .top .groupHeader #groupToggle{flex-b
 .pickerStartArea p{font-size:13px;color:var(--gf-muted);margin:0 0 5px;text-align:center}.pickerStartArea p:empty{display:none}
 #confirmPickerPlayers{margin:0;min-height:48px}
 #profileDialog{width:min(460px,calc(100vw - 24px))!important;padding:16px!important}
-.profile-avatar-area{position:relative;width:100px;height:100px;margin:6px auto 16px}
-#profilePreview{width:100px;height:100px;overflow:hidden;border-radius:50%;background:#334967;box-shadow:none}
-#profilePhotoMenu{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--gf-primary);color:white;border:2px solid var(--gf-panel)}
+.profile-avatar-area{display:flex;align-items:center;justify-content:center;gap:12px;min-height:100px;margin:6px auto 12px;max-width:100%}
+#profilePreview{flex:0 0 100px;width:100px;height:100px;overflow:hidden;border-radius:50%;background:#334967;box-shadow:none}
+.profile-avatar-tools{display:flex;align-items:center;gap:5px}
+#profileDialog .avatar-tool{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;background:var(--gf-control);color:var(--gf-accent);border:1px solid var(--gf-border);box-shadow:none}
+#profileDialog .avatar-tool:hover:not(:disabled),#profileDialog .avatar-tool[aria-expanded=true]{background:#314968;color:var(--gf-text);border-color:#7899c7}
+#profileDialog .avatar-tool[aria-busy=true]{opacity:.85}
+#profileDialog .avatar-tool[aria-busy=true] svg{animation:avatarRefresh 1s linear infinite}
+@keyframes avatarRefresh{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#profileDialog .avatar-tool[aria-busy=true] svg{animation:none}}
+.avatar-status{margin:0 0 12px;color:var(--gf-muted);font-size:12px;text-align:center;line-height:1.4}
+.avatar-status:empty{display:none}
+@media(max-width:350px){.profile-avatar-area{gap:7px}.profile-avatar-tools{gap:2px}#profilePreview{flex-basis:86px;width:86px;height:86px}}
 .profile-photo-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:10px 0}
-.profile-photo-actions button,#profileDialog .profile-more button:not([data-option]){background:var(--gf-control);color:var(--gf-text);border:1px solid var(--gf-border);border-radius:11px;min-height:44px;font-size:13px;padding:8px}
+.profile-photo-actions button{background:var(--gf-control);color:var(--gf-text);border:1px solid var(--gf-border);border-radius:11px;min-height:44px;font-size:13px;padding:8px}
 .profile-option{display:grid;gap:6px;margin:14px 0;color:var(--gf-text);font-size:14px;font-weight:650}
 .profile-option-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .profile-option-buttons button{background:var(--gf-control);color:var(--gf-text);border:1px solid transparent;border-radius:10px;min-height:44px;padding:8px 12px;font-size:14px}
@@ -531,10 +540,6 @@ body .top .groupHeader #archiveToggle,body .top .groupHeader #groupToggle{flex-b
 .profile-option-buttons .profile-swatch{display:grid;place-items:center;background:transparent!important;padding:3px;width:44px;height:44px;border:2px solid transparent;border-radius:50%}
 .profile-option-buttons .profile-swatch span{display:block;width:32px;height:32px;border:1px solid #ffffff20;background:var(--swatch);border-radius:50%}
 .profile-option-buttons .profile-swatch[aria-pressed=true]{border-color:#a7c7ff}
-.profile-more{border-top:1px solid var(--gf-border);border-bottom:1px solid var(--gf-border);margin-top:12px;padding:6px 0}
-.profile-more summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--gf-accent);font-weight:650}
-.profile-more summary::after{content:'›';font-size:24px}.profile-more[open] summary::after{transform:rotate(90deg)}
-.profile-more >button{width:100%;margin-bottom:6px}
 .profileGroupOptions:empty{display:none}
 .profile-disclosure{font-size:12px;color:var(--gf-muted);line-height:1.5}
 #profileStatus{color:var(--gf-danger);font-size:13px}#profileStatus:empty{display:none}
@@ -609,3 +614,4 @@ body .top .groupHeader #archiveToggle,body .top .groupHeader #groupToggle{flex-b
 }
 
 </style></body></html>
+

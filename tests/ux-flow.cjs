@@ -46,3 +46,17 @@ assert.equal(open.children[0].children[0].textContent,'Phase 10');assert.equal(o
 assert.equal(openedGame,game);assert.equal(sharedGame,game);
 groupCtx.renderActiveGroupGames(host,undefined,()=>{},()=>{});assert.equal(host.hidden,true);
 console.log('PASS compact group list, no blank panel, separate open/share actions');
+
+
+// Each refresh is a distinct DiceBear request, including for previously saved profiles.
+// Selected appearance parameters are unchanged; no profile identifiers or photos are sent.
+ctx.URLSearchParams=URLSearchParams;let seeds=0;ctx.crypto.randomUUID=()=>`refresh-${++seeds}`;
+const params=run('diceBearParams({eyes:"glasses",eyeSeed:"stable-old",hair:"#62432e",length:"short",skin:"#f2c49f",shirt:"#5b8de9",beard:"none",expression:"smile"})');
+const nextParams=run('diceBearParams({eyes:"glasses",eyeSeed:"stable-old",hair:"#62432e",length:"short",skin:"#f2c49f",shirt:"#5b8de9",beard:"none",expression:"smile"})');
+assert.notEqual(params.get('seed'),nextParams.get('seed'));assert.notEqual(params.get('seed'),'stable-old');
+assert.equal(params.get('eyes'),'default');assert.equal(params.get('accessoriesProbability'),'100');assert.equal(params.get('hairColor'),'62432e');
+params.delete('seed');nextParams.delete('seed');assert.equal(params.toString(),nextParams.toString());
+const editor=section('function edit(p,prefill=', "$('profileName').value=p?.name||prefill");
+assert.match(editor,/class="profile-avatar-tools"[^>]*>.*id="profilePhotoMenu".*id="diceAvatar".*id="avatarGenerate"/);
+assert.doesNotMatch(editor,/Weitere Avatar-Optionen/);
+console.log('PASS avatar actions beside portrait and fresh DiceBear seed with preserved options');

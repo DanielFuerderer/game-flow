@@ -39,8 +39,8 @@ Dezenter Installationsknopf unter der Spielauswahl, nur wenn der Browser eine In
 
 ## Profilverwaltung
 - Zwei Zugänge: Verwaltungssymbol am Profilpanel und Meine Profile im Gruppendialog.
-- Galerie eigener Profile mit Avatar, Name und Bearbeitungsstift; Plus-Kachel für neue Profile. Editor mit Avatarvorschau, Foto-/Selfie-Auswahl am Kamerasymbol, Name, Haarfarbe/-länge, Hautfarbe und Kleidung. Augen (zufällig, offen, geschlossen, Brille), Gesichtsausdruck, Bart und Hintergrund direkt sichtbar; optionale externe Generatoren unter „Weitere Avatar-Optionen“. Sinnvolle Standards: braune kurze Haare, mittlerer heller Hautton, blaues Oberteil, offene Augen, Lächeln, kein Bart, neutraler Hintergrund. Änderungen am lokalen Avatar unmittelbar sichtbar; Zufall ist pro Auswahl stabil.
-- Eigene Avatar-Optionen werden lokal gespeichert. Bei DiceBear die gewählten Optionen als Parameter übergeben, soweit der Dienst sie unterstützt. Externe Generatoren nur bewusst öffnen; keine automatische Übertragung eines Selfies. Gruppenfreigaben explizit kennzeichnen.
+- Galerie eigener Profile mit Avatar, Name und Bearbeitungsstift; Plus-Kachel für neue Profile. Editor mit Avatarvorschau und drei direkt daneben platzierten Kontur-Icons (Kamera für Foto/Selfie, kreisförmiger Refresh für DiceBear-Neugenerierung, Kopf mit Glanzstern für Anime-Studio), Name, Haarfarbe/-länge, Hautfarbe und Kleidung. Icons besitzen zugängliche Namen und Tooltips. Augen (zufällig, offen, geschlossen, Brille), Gesichtsausdruck, Bart und Hintergrund direkt sichtbar; kein zusätzliches Generatoren-Menü. Sinnvolle Standards: braune kurze Haare, mittlerer heller Hautton, blaues Oberteil, offene Augen, Lächeln, kein Bart, neutraler Hintergrund. Änderungen am lokalen Avatar unmittelbar sichtbar; Zufall ist pro Auswahl stabil.
+- Eigene Avatar-Optionen werden lokal gespeichert. Bei jedem DiceBear-Refresh eine neue zufällige Seed-ID erzeugen und die gewählten Optionen als Parameter übergeben, soweit der Dienst sie unterstützt. Externe Generatoren nur bewusst öffnen; keine automatische Übertragung eines Selfies. Gruppenfreigaben explizit kennzeichnen.
 - Speichern als einzige Hauptaktion, Löschen separat. Import/Export am unteren Rand der Galerie. Profile haben stabile IDs; Gastnamen sind keine Profilidentitäten. Export enthält Bearbeitungsschlüssel und ist vertraulich zu behandeln.
 
 ## Gruppen
@@ -54,3 +54,4 @@ Gruppensymbol öffnet bekannte Gruppen und Lokal, darunter Erstellen, Beitreten 
 
 ## Abnahme
 Bei Änderungen Syntax, mobile und Desktop-Ansicht, lokale Persistenz, gegebenenfalls zwei Geräte und Gruppen-Synchronisation prüfen. Deployment-Status separat ausweisen. Dieses Dokument beschreibt Zielverhalten; nicht jede Funktion ist bereits geräteübergreifend verifiziert.
+
