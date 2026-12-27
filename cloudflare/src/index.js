@@ -11,10 +11,25 @@ export class GameSession {
     if(!b||typeof b.name!=='string'||!b.name.trim()||b.name.length>100||!Array.isArray(b.profiles)||!Array.isArray(b.games)||!Array.isArray(b.archive)||JSON.stringify(b).length>750000)return reply({error:'invalid_group'},400);
     return this.state.blockConcurrencyWhile(async()=>{
      const old=await this.state.storage.get('group');if(request.method==='POST'&&old)return reply({error:'exists'},409);if(request.method==='PUT'&&(!old||old.version!==b.version))return reply({error:'version_conflict'},409);
-     const keys=Object.assign(Object.create(null),await this.state.storage.get('profileKeys')||{});const supplied=b.profileKeys||{};const prior=old?.profiles||[];
-     for(const p of b.profiles){if(!p||typeof p.id!=='string'||typeof p.name!=='string'||p.id.length>100||['__proto__','constructor','prototype'].includes(p.id))return reply({error:'invalid_profile'},400);const before=prior.find(q=>q.id===p.id);if(before&&JSON.stringify(before)===JSON.stringify(p))continue;if(keys[p.id]&&keys[p.id]!==supplied[p.id])return reply({error:'profile_owner_required'},403);if(!keys[p.id]){if(!/^[a-f0-9-]{36}$/.test(supplied[p.id]||''))return reply({error:'profile_key_required'},403);keys[p.id]=supplied[p.id]}}
-     for(const p of prior)if(!b.profiles.some(q=>q.id===p.id)&&keys[p.id]!==supplied[p.id])return reply({error:'profile_owner_required'},403);
-     const next={name:b.name,profiles:b.profiles,games:b.games,archive:b.archive,aliases:Object.fromEntries(Object.entries(b.aliases||old?.aliases||{}).filter(([a,v])=>typeof v==='string'&&a!==v&&a.length<=100&&v.length<=100)),version:(old?.version??-1)+1};await this.state.storage.put({group:next,profileKeys:keys});return reply(next)
+     // A group invitation is a bearer capability. Workspace v2 intentionally grants
+     // every member equal editing rights. Legacy clients must not overwrite v2 data.
+     if(old?.workspace===2&&b.workspace!==2)return reply({error:'workspace_upgrade_required'},409);
+     const ids=new Set();
+     for(const p of b.profiles){
+      if(!p||typeof p.id!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(p.id)||['__proto__','constructor','prototype'].includes(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>100||ids.has(p.id))return reply({error:'invalid_profile'},400);
+      ids.add(p.id)
+     }
+     const next={name:b.name,profiles:b.profiles,games:b.games,archive:b.archive,aliases:Object.fromEntries(Object.entries(b.aliases||old?.aliases||{}).filter(([a,v])=>typeof v==='string'&&a!==v&&a.length<=100&&v.length<=100)),version:(old?.version??-1)+1};
+     if(b.workspace===2){
+      next.workspace=2;await this.state.storage.put('group',next);await this.state.storage.delete('profileKeys')
+     }else{
+      // Transitional compatibility for clients that have not opted into v2 yet.
+      const keys=Object.assign(Object.create(null),await this.state.storage.get('profileKeys')||{});const supplied=b.profileKeys||{};const prior=old?.profiles||[];
+      for(const p of b.profiles){const before=prior.find(q=>q.id===p.id);if(before&&JSON.stringify(before)===JSON.stringify(p))continue;if(keys[p.id]&&keys[p.id]!==supplied[p.id])return reply({error:'profile_owner_required'},403);if(!keys[p.id]){if(!/^[a-f0-9-]{36}$/.test(supplied[p.id]||''))return reply({error:'profile_key_required'},403);keys[p.id]=supplied[p.id]}}
+      for(const p of prior)if(!ids.has(p.id)&&keys[p.id]!==supplied[p.id])return reply({error:'profile_owner_required'},403);
+      await this.state.storage.put({group:next,profileKeys:keys})
+     }
+     return reply(next)
     });
    }
    return reply({error:'method_not_allowed'},405)
@@ -65,7 +80,7 @@ export default {
   const match=url.pathname.match(/^\/api\/sessions\/([a-f0-9]{32})$/);
   if(!match)return send({error:'not_found'},404);
   const obj=env.SESSIONS.get(env.SESSIONS.idFromName(match[1]));
-  const res=await obj.fetch('https://internal/session',{method:request.method,body:request.method==='PUT'?request.body:undefined,headers:{'content-type':'application/json'}});
+  const res=await obj.fetch(request.method==='POST'?'https://internal/init':'https://internal/session',{method:request.method,body:request.method==='PUT'?request.body:undefined,headers:{'content-type':'application/json'}});
   return new Response(res.body,{status:res.status,headers:{...cors,'content-type':'application/json','cache-control':'no-store'}});
  }
 };

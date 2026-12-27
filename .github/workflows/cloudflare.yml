@@ -20,7 +20,9 @@ jobs:
         with:
           node-version: '22'
       - name: Validate worker
-        run: node --input-type=module --check < cloudflare/src/index.js
+        run: |
+          node --input-type=module --check < cloudflare/src/index.js
+          node tests/group-workspace.cjs
       - name: Deploy worker
         working-directory: cloudflare
         env:
@@ -29,3 +31,4 @@ jobs:
         run: |
           if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then unset CLOUDFLARE_ACCOUNT_ID; fi
           npx --yes wrangler@4 deploy
+

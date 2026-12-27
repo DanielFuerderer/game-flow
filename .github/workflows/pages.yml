@@ -36,6 +36,7 @@ jobs:
           node --check preview/app.js
           node tests/touch-wheel.cjs
           node tests/ux-flow.cjs
+          node tests/group-workspace.cjs
           test -f preview/index.html
           test -f manifest.webmanifest
           if [ ! -f cards/rot_01.png ]; then
@@ -87,4 +88,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
 

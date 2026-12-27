@@ -1,0 +1,27 @@
+# Game-Flow: Gemeinsamer Gruppen-Datenraum (v2)
+
+## Ziel und Bedienung
+Eine Gruppe ist der gemeinsame Datenraum für vertraute Mitspieler, nicht eine Sammlung einzelner Freigaben.
+- **Weihnachten:** Daniel erstellt eine Gruppe, übernimmt einmalig die lokalen Profile seines Handys und lädt seine Schwester per QR/Link ein. Beim Beitritt übernimmt sie auf einmal ihre lokalen Profile. Danach stehen beide Profilbestände allen Gruppenmitgliedern zur Verfügung.
+- **Familie:** Dieselbe dauerhafte Gruppe am Handy und Tablet auswählen. Profile, laufende Partien, Ergebnisse und Gruppenstatistiken sind auf beiden Geräten verfügbar. Partie auf einem Gerät beginnen und am anderen fortsetzen.
+- Gruppen und Lokal sind unabhängig. Neue Profile und Bearbeitungen gehören nur zum gerade aktiven Datenraum. Keine automatische Übertragung von Profilen anderer Gruppen oder lokaler Althistorie. Lokale Profile bleiben erhalten; keine dauerhafte Kopplung der lokalen Kopie mit einer Gruppe.
+- Einladungslink/QR = Zugangsschlüssel. Alle Mitglieder haben gleichberechtigten Lese- und Schreibzugriff, auch für Profile/Porträts und Ergebnisse. Keine Einzel-Freigaben, Besitzer-Schlüssel, Benutzerkonten oder Rollen. Link nur vertraulich teilen. Verlassen entfernt die Gruppe lediglich von diesem Gerät, Widerruf eines bereits verteilten Links ist damit nicht möglich.
+
+## Oberfläche
+Gruppendialog: bekannte Gruppen und Lokal, Erstellen, Beitreten, Einladen, Gruppenprofile (bei Lokal: Meine Profile); Verlassen in Gruppeneinstellungen. Keine zusätzlichen Freigabe- oder Abgleichlisten. Profilgalerie und stets sichtbares Profilpanel zeigen den aktuellen Datenraum. Bearbeitung über den vorhandenen Stift, Profilanlage über Plus und Speichern, Löschen nach Bestätigung. Einführung der gemeinsamen Rechte und Übernahme beim erstmaligen Beitritt als eine Bestätigung, wahlweise ohne lokale Profile. Identische IDs werden nicht dupliziert; bei identischem Namen wird eine Zuordnung angeboten (keine automatische Zusammenführung verschiedener Personen). Die vorhandene Gruppenidentität und das Porträt bleiben bei bestätigter Zuordnung erhalten. Gruppenspiel startet automatisch gemeinsame Session; laufende Partien auf der Startseite antippen, live mitspielen. Statistik bezieht sich auf den aktiven Datenraum.
+
+## Synchronisation und Datenintegrität
+- Cloudflare Durable Object pro Gruppe; Gruppen-ID als zufälliger Bearer-Key. Versionierte atomare PUTs. Workspace v2 behält vorhandene Profile, Archive, Partien und Aliase, entfernt individuelle Bearbeitungsschlüssel. Alte Clients dürfen nach Migration keine v2-Gruppe überschreiben.
+- Client hält letzten Stand lokal und eine persistente Operations-Warteschlange. Beim Offline-Bearbeiten werden Änderungen optimistisch angezeigt; bei Wiederverbindung automatisch gegen die neueste Serverversion wiederholt. Versionenkonflikte erneut laden und Operation erneut ausführen. Profil-Patches ändern nur tatsächlich geänderte Felder (Avataroptionen einzeln), nicht das ganze Profil; gleiche Felder: zuletzt akzeptierte Änderung gilt. Eine gelöschte ID wird durch verspätete Änderungen nicht erneut angelegt. Offline/ausstehende Änderungen sind im Gruppendialog erkennbar.
+- Gruppen werden beim Erstellen oder erstmaligen Beitritt ausdrücklich aktiviert; für bestehende Gruppen erfolgt einmalig eine Bestätigung des neuen Vertrauensmodells. Bestehende lokal gespeicherte Profildateien bleiben lesbar.
+- Sessions werden unabhängig von Gruppen versioniert, regelmäßig im Hintergrund abgefragt und über zufällige Session-ID geöffnet. Aktive Session wird lokal gemerkt. Ausstehende Spielstandänderungen überleben Verbindungsabbruch und Neuladen; neue Gruppenspiele erhalten eine stabile Session-ID und werden nach Verbindung angemeldet. Wechsel zu einer neuen Partie wartet auf die Bestätigung ausstehender Änderungen der bisherigen. Bei gleichzeitigen widersprüchlichen Spielstandsänderungen gilt der bestätigte Serverstand; abweichende Eingaben werden lokal gesichert und der Benutzer wird zur Prüfung/erneuten Eingabe aufgefordert. Keine automatische Zusammenlegung widersprüchlicher Punkte oder Runden.
+- Gruppenarchiv erst nach bestätigtem Session-Schreibzugriff aktualisieren, idempotent pro Partie; abgebrochene Partien ohne Wertung aus der laufenden Liste entfernen. Fotos nicht in neuen Archiv-Snapshots duplizieren, da die Profilgalerie die aktuellen Porträts enthält. Historische Spielernamen und Scores bleiben erhalten.
+- Grenzen: Browser-Lokalspeicher und Worker-Größenlimits bleiben bestehen. Gruppenlink hat keine serverseitige Nutzerverwaltung; verlorener Zugang kann durch erneut geteilten Link wiederhergestellt werden. Live-Sichtbarkeit setzt Netzverbindung voraus.
+
+## Abnahme
+1. Zwei Geräte: unterschiedliche lokale Profile, Gruppe erstellen und beitreten, beide sehen gemeinsamen Bestand; lokale Profile/andere Gruppen unverändert.
+2. Gerät B ändert ein von A eingebrachtes Profil; A erhält Änderung. Neuanlage und Löschung funktionieren für alle Mitglieder.
+3. Offline Profil ändern, neu laden, wieder verbinden; Warteschlange bleibt, unterschiedliche Felder werden bei konkurrierender Änderung zusammengeführt.
+4. Gruppenspiel auf A starten, auf B öffnen, Punkte wechselseitig erfassen, auf B beenden; auf A und B gleicher Spielstand und genau ein Archiv-Eintrag.
+5. Alte Gruppe/Client: Migration erhält alte Daten; alter Client kann v2 nicht überschreiben.
+6. Lokalmodus bleibt vollständig ohne Cloud nutzbar. Tests: `node tests/group-workspace.cjs`, `node tests/ux-flow.cjs`, `node tests/touch-wheel.cjs`.

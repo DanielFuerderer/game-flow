@@ -374,7 +374,7 @@ wheel.addEventListener('keydown',e=>{
  const target={ArrowUp:index-1,ArrowDown:index+1,Home:0,End:types.length-1}[e.key];
  if(target!==undefined){e.preventDefault();select(target)}
 });
-document.getElementById('startFromWheel').addEventListener('click',()=>{select(pendingTarget??index);picker.classList.add('players-step');renderPickerPlayers()});document.getElementById('backToGameTypes').onclick=()=>picker.classList.remove('players-step');document.getElementById('confirmPickerPlayers').onclick=()=>{if(window.gameFlowStartSelected(types[index])===false)return;localStorage.setItem('game-flow-last-type',types[index]);document.body.classList.add('game-started');picker.classList.remove('visible','players-step')};
+document.getElementById('startFromWheel').addEventListener('click',()=>{if(window.gameFlowPreparePicker?.()===false)return;select(pendingTarget??index);picker.classList.add('players-step');renderPickerPlayers()});document.getElementById('backToGameTypes').onclick=()=>picker.classList.remove('players-step');document.getElementById('confirmPickerPlayers').onclick=()=>{if(window.gameFlowStartSelected(types[index])===false)return;localStorage.setItem('game-flow-last-type',types[index]);document.body.classList.add('game-started');picker.classList.remove('visible','players-step')};
 document.getElementById('pickerStats').addEventListener('click',()=>document.getElementById('archiveDialog').showModal());draw();
 window.gameFlowIntroFinished=()=>{if(window.gameFlowHasNoActiveGame?.())open();else document.body.classList.add('game-started')};if(!document.getElementById('gfIntro'))window.gameFlowIntroFinished();
 })();
@@ -621,3 +621,6 @@ body .top .groupHeader #archiveToggle,body .top .groupHeader #groupToggle{flex-b
 
 </style></body></html>
 
+
+
+<style>#profileDialog .profileTransfer[hidden]{display:none!important}</style>
