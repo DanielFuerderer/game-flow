@@ -245,4 +245,87 @@ document.getElementById('startFromWheel').addEventListener('click',()=>{picker.c
 document.getElementById('pickerStats').addEventListener('click',()=>document.getElementById('archiveDialog').showModal());draw();
 window.gameFlowIntroFinished=()=>{if(window.gameFlowHasNoActiveGame?.())open();else document.body.classList.add('game-started')};if(!document.getElementById('gfIntro'))window.gameFlowIntroFinished();
 })();
-</script><script>(function(){const game=document.getElementById('game');if(game)game.style.display='none';document.addEventListener('click',e=>{document.querySelectorAll('.gameSettings[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})})})();</script></body></html>
+</script><script>(function(){const game=document.getElementById('game');if(game)game.style.display='none';document.addEventListener('click',e=>{document.querySelectorAll('.gameSettings[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})})})();</script><style>
+#mobileViews{display:none}
+@media(max-width:760px){
+ body.game-started{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+ body .top .shell{padding:5px 8px;gap:4px;min-height:52px}
+ body.game-started .top .headerTagline{display:none!important}
+ body .top #archiveToggle{font-size:0!important;padding:6px!important;min-width:40px}
+ body .top #archiveToggle:before{content:"🏆";font-size:20px}
+ body .top #gameTitle{font-size:16px;white-space:nowrap}
+ body .top #activeGameLogo{width:26px;height:26px}
+ body .top #shareSession{margin:0!important;font-size:20px!important}
+ body .top .headerActions{gap:0;flex-wrap:wrap;justify-content:end}
+ body .top .gameSettingsMenu{position:fixed;top:56px;left:8px;right:8px;width:auto;transform:none;max-height:70vh;overflow:auto}
+ #gamePicker.visible{top:60px;flex-direction:column;gap:8px;overflow:auto;padding:8px 0}
+ #gamePicker .wheelViewport{width:100%;height:min(55dvh,480px)}
+ #gamePicker .pickerActions{gap:8px}
+ #gamePicker .startGame{background:#3565d4;border-radius:16px;padding:12px 48px;font-size:21px}
+ #gamePicker .hint{position:static;font-size:12px}
+ #gamePicker .pickerPlayers{max-height:100%;overflow:auto;margin:0 auto}
+ body.game-started main.shell{display:flex;flex-direction:column;min-height:0;flex:1;width:100%;margin:0;padding:0 8px max(6px,env(safe-area-inset-bottom))}
+ main.shell .hero{min-height:44px;display:flex!important;justify-content:center;padding:0;margin:3px 0;gap:0}
+ main.shell .hero>div:first-child{display:none}
+ main.shell .timerControl{padding:0 6px}
+ main.shell .layout{display:block;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+ #mobileViews{display:flex;order:1;background:#141e30;padding:4px;gap:4px;border:1px solid #30415b;border-radius:16px;margin-top:5px}
+ #mobileViews button{flex:1;min-height:42px;padding:6px;background:transparent;color:#b8c8e1;font-size:14px}
+ #mobileViews button[aria-pressed=true]{background:#365fc5;color:white;box-shadow:0 2px 8px #0003}
+ main[data-view=entry] .layout>div:last-child,
+ main[data-view=scores] .layout>div:first-child,
+ main:has(#roundPanel.hidden) #mobileViews{display:none}
+ main:has(#roundPanel.hidden) .layout>div:last-child{display:block}
+ main .layout .panel{padding:9px;margin:0 0 6px;border-radius:16px}
+ main .layout .sectionhead{margin:0 0 6px}
+ main .layout h2{font-size:16px;margin:0}
+ #players{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:clamp(110px,22dvh,200px);overflow:auto}
+ #players .player{min-height:50px;padding:4px;gap:5px;border-radius:12px;box-shadow:none}
+ #players .avatar,#scores .avatar{width:28px;height:28px;font-size:14px;flex:none}
+ #players .meta strong,#players .meta small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+ #players .meta small{font-size:11px;text-align:left}
+ #players .status{font-size:12px}
+ #roundPanel #editor{margin:7px 0;padding:7px;border-radius:13px}
+ #editor #phaseBox .notice{display:none}
+ #editor .check{margin:0;padding:4px;min-height:34px}
+ main.shell #roundPanel #editor #quick{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0}
+ main.shell #roundPanel #editor #quick button{padding:0;min-height:clamp(36px,5.4dvh,48px);font-size:14px;border-radius:9px}
+ #roundPanel #editor .row{margin-top:5px!important;flex-wrap:nowrap;gap:5px}
+ #custom,#save{min-width:0;width:50%;padding:7px 4px;min-height:40px}
+ #custom{font-size:16px}
+ #save{font-size:13px}
+ #roundPanel .wide{width:48%;margin:0;padding:6px 2px;min-height:44px;font-size:13px;vertical-align:middle}
+ #roundPanel #finish{margin-left:3%}
+ #scores .score{padding:8px 2px;gap:6px}
+ #scores .name{overflow-wrap:anywhere}
+ #scores .phase-score-title{color:#a7c7ff}
+ #scores .phase-score-penalty{color:#b4c3da}
+ #scores .phase-score-example .phase-card-face{width:clamp(15px,4.7vw,21px);height:26px}
+}
+</style>
+<script>
+(()=>{
+ const main=document.querySelector('main.shell');
+ const views=document.createElement('nav');
+ views.id='mobileViews';
+ views.setAttribute('aria-label','Spielansicht');
+ main.append(views);
+ function select(view){
+   main.dataset.view=view;
+   for(const button of views.children) button.setAttribute('aria-pressed',String(button.value===view));
+   if(matchMedia('(max-width:760px)').matches) main.querySelector('.layout').scrollTop=0;
+ }
+ for(const [value,label] of [['entry','Eingabe'],['scores','Spielstand']]){
+   const button=document.createElement('button');
+   button.type='button';
+   button.value=value;
+   button.textContent=label;
+   button.onclick=()=>select(value);
+   views.append(button);
+ }
+ select('entry');
+ document.getElementById('next').addEventListener('click',()=>select('scores'));
+ document.getElementById('confirmPickerPlayers').addEventListener('click',()=>select('entry'));
+})();
+</script>
+</body></html>
