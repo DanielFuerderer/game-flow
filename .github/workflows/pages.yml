@@ -62,6 +62,13 @@ jobs:
           node --check app.js
           test -f index.html
           test -f version.json
+      - name: Generate and validate PWA icons
+        run: |
+          python3 scripts/generate-icons.py
+          python3 -m json.tool manifest.webmanifest >/dev/null
+          test -s icon-192.png
+          test -s icon-512.png
+          sed -i 's#</head>#<link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png"></head>#' index.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
