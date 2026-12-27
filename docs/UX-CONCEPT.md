@@ -13,7 +13,7 @@ Links Pokal (Statistik) und dynamisches Einzelperson-/Gruppensymbol nebeneinande
 Dezenter Installationsknopf unter der Spielauswahl, nur wenn der Browser eine Installation anbietet oder eine iOS-Anleitung sinnvoll ist. Nativer Installationsdialog, bei iOS Anleitung über Teilen. Im installierten Standalone-Modus und nach bestätigter Installation ausblenden; kein dauerhaftes Kopfzeilensymbol. Eine bereits installierte App lässt sich aus einem normalen Browser-Tab nicht auf jeder Plattform zuverlässig erkennen.
 
 ## Spielerauswahl
-Übernommene Spieler mit Avatar und Namen, einzeln entfernbar. Gäste zeigen Initialen statt Avatar; keine Zusätze „Profil“ oder „Gast“. Namensfeld dient als Filter und zum Hinzufügen von Gästen. Spiel starten oberhalb der standardmäßig offenen Liste bestehender Profile. Keine große Alle-entfernen-Schaltfläche.
+Übernommene Spieler mit Avatar und Namen, einzeln entfernbar. Gäste zeigen Initialen statt Avatar; keine Zusätze „Profil“ oder „Gast“. Namensfeld dient als Filter und zum Hinzufügen von Gästen. Spiel starten oberhalb des stets sichtbaren, dezent gestrichelt umrandeten Profilpanels. Keine auf- oder zuklappbare Liste, kein Chevron. Bei Eingabe eines neuen Namens erscheint zusätzlich die gestrichelte Aktion zum Anlegen eines Profils mit vorausgefülltem Namen. Keine große Alle-entfernen-Schaltfläche.
 
 ## Profilverwaltung
 Zwei Zugänge: kleines Profilverwaltungssymbol neben Bestehende Profile und Meine Profile im Gruppendialog. Kein zusätzliches dauerhaftes Kopfzeilensymbol.
