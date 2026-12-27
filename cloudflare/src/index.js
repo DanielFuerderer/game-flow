@@ -4,6 +4,15 @@ export class GameSession {
   const url=new URL(request.url);
   const headers={'content-type':'application/json','cache-control':'no-store'};
   const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
+  if(url.pathname==='/group'){
+   if(request.method==='GET'){const g=await this.state.storage.get('group');return g?reply(g):reply({error:'not_found'},404)}
+   if(request.method==='POST'||request.method==='PUT'){
+    let b;try{b=await request.json()}catch{return reply({error:'invalid_json'},400)}
+    if(!b||typeof b.name!=='string'||!b.name.trim()||b.name.length>100||!Array.isArray(b.profiles)||!Array.isArray(b.games)||!Array.isArray(b.archive)||JSON.stringify(b).length>750000)return reply({error:'invalid_group'},400);
+    return this.state.blockConcurrencyWhile(async()=>{const old=await this.state.storage.get('group');if(request.method==='POST'&&old)return reply({error:'exists'},409);if(request.method==='PUT'&&(!old||old.version!==b.version))return reply({error:'version_conflict'},409);const next={name:b.name,profiles:b.profiles,games:b.games,archive:b.archive,version:(old?.version??-1)+1};await this.state.storage.put('group',next);return reply(next)});
+   }
+   return reply({error:'method_not_allowed'},405)
+  }
   if(request.method==='GET'){
    const stored=await this.state.storage.get('game');
    return stored?reply(stored):reply({error:'not_found'},404);
@@ -42,6 +51,11 @@ export default {
    await obj.fetch('https://internal/init',{method:'POST'});
    return send({id},201);
   }
+  if(url.pathname==='/api/groups'&&request.method==='POST'){
+   const id=crypto.randomUUID().replace(/-/g,'')+crypto.randomUUID().replace(/-/g,'');const obj=env.SESSIONS.get(env.SESSIONS.idFromName('group:'+id));const res=await obj.fetch('https://internal/group',{method:'POST',body:request.body});if(!res.ok)return send({error:'invalid_group'},res.status);return send({id,group:await res.json()},201)
+  }
+  const gm=url.pathname.match(/^\/api\/groups\/([a-f0-9]{64})$/);
+  if(gm){const obj=env.SESSIONS.get(env.SESSIONS.idFromName('group:'+gm[1]));const res=await obj.fetch('https://internal/group',{method:request.method,body:request.method==='PUT'?request.body:undefined});return new Response(res.body,{status:res.status,headers:{...cors,'content-type':'application/json','cache-control':'no-store'}})}
   const match=url.pathname.match(/^\/api\/sessions\/([a-f0-9]{32})$/);
   if(!match)return send({error:'not_found'},404);
   const obj=env.SESSIONS.get(env.SESSIONS.idFromName(match[1]));
