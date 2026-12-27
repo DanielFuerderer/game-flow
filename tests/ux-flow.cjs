@@ -54,9 +54,39 @@ ctx.URLSearchParams=URLSearchParams;let seeds=0;ctx.crypto.randomUUID=()=>`refre
 const params=run('diceBearParams({eyes:"glasses",eyeSeed:"stable-old",hair:"#62432e",length:"short",skin:"#f2c49f",shirt:"#5b8de9",beard:"none",expression:"smile"})');
 const nextParams=run('diceBearParams({eyes:"glasses",eyeSeed:"stable-old",hair:"#62432e",length:"short",skin:"#f2c49f",shirt:"#5b8de9",beard:"none",expression:"smile"})');
 assert.notEqual(params.get('seed'),nextParams.get('seed'));assert.notEqual(params.get('seed'),'stable-old');
-assert.equal(params.get('eyes'),'default');assert.equal(params.get('accessoriesProbability'),'100');assert.equal(params.get('hairColor'),'62432e');
+assert.equal(params.get('eyesVariant'),'default,side');assert.equal(params.get('accessoriesProbability'),'100');assert.equal(params.get('hairColor'),'62432e');
 params.delete('seed');nextParams.delete('seed');assert.equal(params.toString(),nextParams.toString());
 const editor=section('function edit(p,prefill=', "$('profileName').value=p?.name||prefill");
 assert.match(editor,/class="profile-avatar-tools"[^>]*>.*id="profilePhotoMenu".*id="diceAvatar".*id="avatarGenerate"/);
 assert.doesNotMatch(editor,/Weitere Avatar-Optionen/);
 console.log('PASS avatar actions beside portrait and fresh DiceBear seed with preserved options');
+
+// Regression: the v11 API silently ignores old component keys such as `top`.
+// All selectable settings must constrain the allowed variants on every generation.
+const appearance=options=>run(`diceBearParams(${JSON.stringify(options)})`);
+for(const length of ['none','short','medium','long']){
+ const p=appearance({length});
+ assert.equal(p.get('topProbability'),length==='none'?'0':'100');
+ const allowed={none:['shortFlat'],short:['shortFlat','shortRound','shortCurly','shortWaved','theCaesar','theCaesarAndSidePart'],medium:['bob','miaWallace','shaggy'],long:['straight01','straight02','straightAndStrand']}[length];
+ assert.deepEqual(p.get('topVariant').split(','),allowed);
+}
+for(const eyes of ['open','closed','glasses','random']){
+ const p=appearance({eyes});
+ assert.equal(p.get('eyesProbability'),'100');
+ assert.equal(p.get('eyesVariant'),eyes==='closed'?'closed':eyes==='random'?'default,side,closed':'default,side');
+ assert.equal(p.get('accessoriesProbability'),eyes==='glasses'?'100':eyes==='random'?'35':'0');
+ assert.equal(p.get('accessoriesVariant'),'prescription01,prescription02,round');
+}
+for(const [expression,mouth] of Object.entries({smile:'smile',grin:'twinkle',neutral:'serious',surprised:'disbelief'})){
+ const p=appearance({expression});assert.equal(p.get('mouthVariant'),mouth);assert.equal(p.get('mouthProbability'),'100');
+}
+for(const beard of ['none','mustache','beard']){
+ const p=appearance({beard});assert.equal(p.get('facialHairProbability'),beard==='none'?'0':'100');
+ assert.equal(p.get('facialHairVariant'),beard==='mustache'?'moustacheFancy,moustacheMagnum':'beardMajestic,beardMedium');
+}
+const colors=appearance({hair:'#d6ae58',skin:'#794c35',shirt:'#2eaa91',background:'#c8e3d5'});
+for(const [k,v] of Object.entries({hairColor:'d6ae58',facialHairColor:'d6ae58',skinColor:'794c35',clothesColor:'2eaa91',backgroundColor:'c8e3d5'}))assert.equal(colors.get(k),v);
+assert.equal(colors.get('clothesGraphicProbability'),'0');
+for(const obsolete of ['top','eyes','accessories','mouth','facialHair','clothes','eyebrows'])assert.equal(colors.has(obsolete),false);
+assert.match(src,/api\.dicebear\.com\/11\.x\/avataaars\/svg/);
+console.log('PASS DiceBear 11.x variant allowlists, probabilities and fixed colors for every profile option');
