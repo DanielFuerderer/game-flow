@@ -69,6 +69,13 @@ jobs:
           test -s icon-192.png
           test -s icon-512.png
           sed -i 's#</head>#<link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png"></head>#' index.html
+      - name: Bundle local QR generator
+        run: |
+          npm pack qrcode-generator@1.4.4 --silent
+          tar -xOf qrcode-generator-1.4.4.tgz package/qrcode.js > qrcode.js
+          cp qrcode.js preview/qrcode.js
+          rm qrcode-generator-1.4.4.tgz
+          node --check qrcode.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
